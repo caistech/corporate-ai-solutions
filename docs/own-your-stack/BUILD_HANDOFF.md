@@ -213,46 +213,41 @@ Every surface derives from it: the retailer page, the distributor portal, the Ch
 
 ### 8.6 The money — Stripe Connect, automatic at payment
 
-**Yes, Stripe automates this.** The model for v1 is **destination charges on the existing CAS Stripe account**:
+**Yes, Stripe automates this.** The model is **direct charges on the distributor's connected account** — **PreLabz is the merchant of record**.
 
-- Each distributor gets a Stripe **Express** connected account. `stripe_account_id` lives on `course_distributors`.
-- The founder pays through a Checkout Session created by `/api/distributor-portal/checkout` (built by the distributor, not the operator):
+- Each distributor gets a Stripe connected account (Express, with dashboard access for tax and refunds — or Standard if PreLabz wants to own it outright). `stripe_account_id` lives on `course_distributors`.
+- The founder pays through a Checkout Session that `/api/distributor-portal/checkout` creates **on the distributor's account**:
 
 ```
-stripe.checkout.sessions.create({
-  mode: 'payment',
-  line_items: [{ price_data: { currency, product_data, unit_amount: retailCents }, quantity: 1 }],
-  payment_intent_data: {
-    transfer_data: {
-      destination: distributor.stripe_account_id,
-      amount: distributorShareCents,   // fixed ex-tax share — NOT a % of the total
-    },
+stripe.checkout.sessions.create(
+  {
+    mode: 'payment',
+    line_items: [{ price_data: { currency, product_data, unit_amount: retailCents }, quantity: 1 }],
+    payment_intent_data: { application_fee_amount: distributorShareCents },
+    automatic_tax: { enabled: true },
+    customer_update: { address: 'auto' },
+    metadata: { distributor_id, entitlement_id },
   },
-  automatic_tax: { enabled: true },
-  customer_update: { address: 'auto' },
-  metadata: { distributor_id, entitlement_id },
-})
+  { stripeAccount: distributor.stripe_account_id },   // the charge is ON PreLabz
+)
 ```
 
-- Stripe transfers the distributor's 50% at the moment of payment; the platform keeps the other 50%.
-- Activation is on the **webhook**, not the success page: `checkout.session.completed` → verify the metadata → claim on the event id (reuse `@caistech/subscription-billing`'s idempotency pattern) → set the entitlement `active` → email access.
-- **Refund/chargeback:** `stripe.refunds.create({ payment_intent, reverse_transfer: true, refund_application_fee: true })` → set the entitlement `refunded` and revoke access. Both halves reverse.
-- **Who bears Stripe's processing fee:** with destination charges, the platform does. State it in the distributor portal so the split is not a surprise.
-- **Alternative, not now:** direct charges on the distributor's account with a 50% application fee — use only if the distributor must be merchant of record and set their own price. That contradicts the fixed price set, so do not build it in v1.
+- The founder's receipt, statement descriptor and brand are PreLabz's. Stripe deducts its processing fee from PreLabz's balance and posts the **application fee** — the platform's 50%, 3950c — to CAS. Tax never touches the platform.
+- **Activation is on the webhook**, not the success page: a **Connect** endpoint (`connect: true`) receives `checkout.session.completed` from connected accounts; map `event.account` to the distributor, verify the metadata, claim on the event id (reuse `@caistech/subscription-billing`'s idempotency pattern), set the entitlement `active`, email access.
+- **Refund/chargeback:** PreLabz bears them as merchant. The platform may issue `stripe.refunds.create({ payment_intent, refund_application_fee: true })` on their behalf; either way the entitlement goes `refunded` and access is revoked.
+- **Who bears Stripe's processing fee:** PreLabz does. Their net on a $79 sale is ~$37.82 against the platform's $39.50 — a small asymmetry. If exact parity is wanted, set the application fee to 50% of the after-fee amount.
+- **Price control:** we still create the session and take $79 from `pricing.ts`, but the connected account owns the price it can charge. The fixed-price commitment is technical (the portal is the only checkout path) plus contractual, not enforced by Stripe.
 - **No shared Connect helper exists today.** `@caistech/subscription-billing` covers subscriptions, not one-off Connect splits; reuse its webhook idempotency, and if a second product needs the same split, extract a shared package rather than fork (R6).
 
-**Prerequisites (operator actions before the build):** enable Connect on the CAS Stripe account; decide the settlement currency; decide the GST basis. Until Connect is enabled, the checkout route cannot create a transfer.
+**Prerequisites (operator actions before the build):** enable Connect on the CAS Stripe account; **PreLabz must enable Stripe Tax on their account and accept that tax registration and remittance are theirs**; decide the settlement currency. Until the connected account has `charges_enabled`, the checkout route cannot create a session.
 
-### 8.6.1 Tax — Stripe calculates, you register
+### 8.6.1 Tax — PreLabz is the taxpayer
 
-- **Stripe Tax calculates, it does not make you compliant.** With `automatic_tax: { enabled: true }` and `tax_behavior: 'exclusive'` on the line item, Stripe computes the tax for the buyer's location and adds it to the charge. It does not register you, file returns, or remit; and coverage is not universal. You register where you are liable (AU GST, UK VAT, EU OSS, Canada, US states) and you remit.
-- **Never split the tax.** `transfer_data.amount` is a fixed `distributorShareCents` (3950), so the distributor gets exactly 50% of the ex-tax $79 and the platform keeps 50% + all tax to remit. A percentage of the total would send the distributor half of money owed to a tax authority.
-- **"Tax extra" vs consumer price-display law.** Showing "$79 + tax" is correct for B2B buyers, but is generally **not** permitted for consumer-facing prices in the EU, UK and Australia, where the tax-inclusive price must be displayed. Founders anywhere can be consumers. Two outcomes:
-  - **Exclusive (as specified):** the distributor's share is a flat $39.50 everywhere; the founder sees $79 + tax. Suited to a B2B framing with a VAT-ID field (`tax_id_collection`).
-  - **Inclusive:** the founder sees $79 total; the ex-tax amount varies with the buyer's rate, so the distributor's 50% varies ($35.91 at 10% AU, $32.92 at 20% UK). A flat $39.50 would then be subsidised by the platform in high-tax countries.
-  Confirm the framing with advice before the first paid seat.
-- **Merchant of record.** With destination charges the platform is the merchant and the taxpayer; the founder's receipt names CAS, not PreLabz.
-- **Currency and FX.** The charge is USD. If the Stripe balance settles to an AUD bank account, Stripe converts at payout and the conversion cost lands on the platform — decide whether that is accepted or priced in. The connected account's payout currency is a second conversion point.
+- **Stripe Tax calculates; it does not make anyone compliant.** With `automatic_tax: { enabled: true }` and `tax_behavior: 'exclusive'` on the line item, Stripe computes tax for the buyer's location and adds it to the charge. It does not register, file or remit, and coverage is not universal.
+- **Because PreLabz is the merchant of record, the tax obligation is theirs.** They register where they are liable (AU GST, UK VAT, EU OSS, Canada, US states), they remit, and Stripe Tax must be enabled on *their* account. This is the real cost of the merchant-of-record choice and must be confirmed with PreLabz before the first seat. **If they will not carry it, the model has to switch back to destination charges and CAS becomes merchant.**
+- **The split is structurally clean.** The application fee is a fixed `distributorShareCents` (3950), so tax is never shared and never touches the platform.
+- **"Tax extra" vs consumer price-display law.** Showing "$79 + tax" is correct for B2B buyers, but is generally **not** permitted for consumer-facing prices in the EU, UK and Australia, where the tax-inclusive price must be displayed. Founders anywhere can be consumers, and the rule applies to the Checkout page *we* generate regardless of who is merchant. Suited to a B2B framing with a VAT-ID field (`tax_id_collection`); otherwise display inclusive and let the tax be extracted. Under a **fixed** fee, inclusive pricing in a high-VAT country falls on PreLabz, not on CAS. Confirm with advice before the first paid seat.
+- **Currency and FX.** The charge is USD. PreLabz converts their USD revenue to their own payout currency; the platform's USD application fee converts to the CAS AUD account. Both conversion costs are accepted (operator decision, 2026-12-10).
 
 ### 8.7 Settlement
 
@@ -337,12 +332,12 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 - Navigating between modules does not drop the session.
 - The coach pulls progress; it never asks the founder to confirm a step it can read.
 - **Operator invites a distributor → the distributor completes Connect → `payouts_enabled` is true.**
-- **Distributor invites a founder → the founder pays → Stripe transfers 50% to the distributor and keeps 50% on the platform → the entitlement activates → the founder reaches the course.**
+- **Distributor invites a founder → the founder pays → the charge is created on the distributor's account, the 50% application fee posts to the platform, the receipt names PreLabz → the entitlement activates → the founder reaches the course.**
 - **The operator never touches the founder.**
 - A distributor sees only their own seats; another distributor's seats are invisible.
 - A founder with no active entitlement cannot reach `/own-your-stack/progress`.
 - A refund reverses both halves and revokes access.
-- Tax is computed from the buyer's location and never included in the distributor's transfer.
+- Tax is computed on PreLabz's account and never appears in the platform's application fee.
 - Every rendered price matches the tax-suffix pattern exactly once and comes from `pricing.ts`.
 - `npm run typecheck` and `npm run build` pass; RLS verified on all seven tables.
 - 375px and 1440px both complete the primary action in both portals.
@@ -351,11 +346,10 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 
 ## 14. Open decisions
 
-1. Tax display — "$79 + tax" (B2B, flat $39.50 to the distributor) vs "$79 incl tax" (consumer-compliant in EU/UK/AU, share varies by rate). Counsel before the first paid seat.
-2. Tax registrations — where you are liable and registered. Stripe Tax calculates and collects; it does not register or remit.
-3. FX — USD charge into an AUD-settling account; confirm the conversion cost is accepted or priced in.
-4. Charge model — destination charges (recommended v1) or direct charges (distributor as merchant)?
-5. Who bears Stripe processing fees and refunds — destination charges put both on the platform; confirm.
+1. **PreLabz confirms it will carry tax registration and remittance as merchant of record.** If not, switch to destination charges and CAS becomes merchant.
+2. Tax display — "$79 + tax" (B2B) vs "$79 incl tax" (consumer-compliant in EU/UK/AU). Under a fixed fee, inclusive pricing in a high-VAT country falls on PreLabz. Counsel before the first paid seat.
+3. FX — USD charge; each party accepts its own conversion cost (agreed 2026-12-10).
+4. Fee parity — a fixed 3950c gives CAS ~$39.50 against PreLabz's ~$37.82 after processing. Adjust to 50% of after-fee if parity is wanted.
 5. Dedicated agent now, or fall back to the coach agent for beta?
 6. Persona: Morgan now, Aria later — confirm.
 7. Curriculum authored against Adrian's actual stack (Phase 0).
