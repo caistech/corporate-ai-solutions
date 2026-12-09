@@ -18,7 +18,7 @@ A one-off **transition** product for a founder whose builder platform has become
 
 **Who it is for:** a founder with customers, a domain or contracts on a builder (Emergent, Lovable, Base44, Bolt) who has hit the ceiling — one-way exports, credits, no PR review, locked secrets, no data portability.
 
-**Commercial shape:** USD$79 retail, **one-off**, **50/50 revenue share** between GBTA and the distributor. Not a subscription. An ongoing-relationship ecosystem is a later, separate product and is out of scope here.
+**Commercial shape:** USD$79 + tax, **one-off**, **50/50 revenue share** between GBTA and the distributor, computed on the **ex-tax** amount. Not a subscription. An ongoing-relationship ecosystem is a later, separate product and is out of scope here.
 
 ---
 
@@ -202,9 +202,9 @@ Mirrors Kira's `app/distributor/(panel)/`:
 ```
 OYS_PLAN = {
   retailCents: 7900,
-  currency: 'AUD',          // settlement currency — see open decision
-  taxBasis: 'incl',         // 'incl' | 'excl' — OPEN, operator decision
-  distributorShareBps: 5000,
+  currency: 'USD',                 // buyer-facing and charge currency
+  taxBasis: 'excl',                // buyer pays $79 + tax (see §8.6.1)
+  distributorShareCents: 3950,     // FIXED, on the ex-tax amount — never a % of the total
   voiceAllowanceMinutes: 180,
 }
 ```
@@ -223,9 +223,13 @@ stripe.checkout.sessions.create({
   mode: 'payment',
   line_items: [{ price_data: { currency, product_data, unit_amount: retailCents }, quantity: 1 }],
   payment_intent_data: {
-    transfer_data: { destination: distributor.stripe_account_id },
-    application_fee_amount: retailCents * distributorShareBps / 10000,
+    transfer_data: {
+      destination: distributor.stripe_account_id,
+      amount: distributorShareCents,   // fixed ex-tax share — NOT a % of the total
+    },
   },
+  automatic_tax: { enabled: true },
+  customer_update: { address: 'auto' },
   metadata: { distributor_id, entitlement_id },
 })
 ```
@@ -238,6 +242,17 @@ stripe.checkout.sessions.create({
 - **No shared Connect helper exists today.** `@caistech/subscription-billing` covers subscriptions, not one-off Connect splits; reuse its webhook idempotency, and if a second product needs the same split, extract a shared package rather than fork (R6).
 
 **Prerequisites (operator actions before the build):** enable Connect on the CAS Stripe account; decide the settlement currency; decide the GST basis. Until Connect is enabled, the checkout route cannot create a transfer.
+
+### 8.6.1 Tax — Stripe calculates, you register
+
+- **Stripe Tax calculates, it does not make you compliant.** With `automatic_tax: { enabled: true }` and `tax_behavior: 'exclusive'` on the line item, Stripe computes the tax for the buyer's location and adds it to the charge. It does not register you, file returns, or remit; and coverage is not universal. You register where you are liable (AU GST, UK VAT, EU OSS, Canada, US states) and you remit.
+- **Never split the tax.** `transfer_data.amount` is a fixed `distributorShareCents` (3950), so the distributor gets exactly 50% of the ex-tax $79 and the platform keeps 50% + all tax to remit. A percentage of the total would send the distributor half of money owed to a tax authority.
+- **"Tax extra" vs consumer price-display law.** Showing "$79 + tax" is correct for B2B buyers, but is generally **not** permitted for consumer-facing prices in the EU, UK and Australia, where the tax-inclusive price must be displayed. Founders anywhere can be consumers. Two outcomes:
+  - **Exclusive (as specified):** the distributor's share is a flat $39.50 everywhere; the founder sees $79 + tax. Suited to a B2B framing with a VAT-ID field (`tax_id_collection`).
+  - **Inclusive:** the founder sees $79 total; the ex-tax amount varies with the buyer's rate, so the distributor's 50% varies ($35.91 at 10% AU, $32.92 at 20% UK). A flat $39.50 would then be subsidised by the platform in high-tax countries.
+  Confirm the framing with advice before the first paid seat.
+- **Merchant of record.** With destination charges the platform is the merchant and the taxpayer; the founder's receipt names CAS, not PreLabz.
+- **Currency and FX.** The charge is USD. If the Stripe balance settles to an AUD bank account, Stripe converts at payout and the conversion cost lands on the platform — decide whether that is accepted or priced in. The connected account's payout currency is a second conversion point.
 
 ### 8.7 Settlement
 
@@ -279,7 +294,7 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 - **One-off, not recurring.** $79 retail, 50/50. No subscription, no billing spine in the app.
 - **Distributor-led from day one.** PreLabz owns the founder relationship and the storefront conversation; CAS runs the platform and sets the price. This is Rule 15's shape — the distributor already acts for the founders and holds the relationship.
 - **The ecosystem is later.** Any ongoing-relationship product is a separate build, seeded by this course's dataset. Do not build it now (`THIN_MVP_RUBRIC`: full experience, zero scale infrastructure).
-- **Cost envelope.** Voice runs on our ElevenLabs key (~7.7c/min, billed on connected time). At ~$35/seat net of GST and fees, a 150–180 minute allowance holds ~50–60% contribution. The allowance is a hard cap (warn 80%, block 100%, R14).
+- **Cost envelope.** Voice runs on our ElevenLabs key (~7.7c/min, billed on connected time). At ~$37.80/seat net of Stripe fees (tax is pass-through, not revenue), a 150–180 minute allowance holds ~50–60% contribution. The allowance is a hard cap (warn 80%, block 100%, R14).
 - **Price display.** From the currency record, with its tax qualifier. Never a literal.
 
 ---
@@ -327,6 +342,7 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 - A distributor sees only their own seats; another distributor's seats are invisible.
 - A founder with no active entitlement cannot reach `/own-your-stack/progress`.
 - A refund reverses both halves and revokes access.
+- Tax is computed from the buyer's location and never included in the distributor's transfer.
 - Every rendered price matches the tax-suffix pattern exactly once and comes from `pricing.ts`.
 - `npm run typecheck` and `npm run build` pass; RLS verified on all seven tables.
 - 375px and 1440px both complete the primary action in both portals.
@@ -335,10 +351,11 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 
 ## 14. Open decisions
 
-1. GST basis — is $79 inclusive or plus GST?
-2. Settlement currency — AUD (recommended, matches the CAS Stripe account) or USD?
-3. Charge model — destination charges (recommended v1) or direct charges (distributor as merchant)?
-4. Who bears Stripe processing fees and refunds — destination charges put both on the platform; confirm.
+1. Tax display — "$79 + tax" (B2B, flat $39.50 to the distributor) vs "$79 incl tax" (consumer-compliant in EU/UK/AU, share varies by rate). Counsel before the first paid seat.
+2. Tax registrations — where you are liable and registered. Stripe Tax calculates and collects; it does not register or remit.
+3. FX — USD charge into an AUD-settling account; confirm the conversion cost is accepted or priced in.
+4. Charge model — destination charges (recommended v1) or direct charges (distributor as merchant)?
+5. Who bears Stripe processing fees and refunds — destination charges put both on the platform; confirm.
 5. Dedicated agent now, or fall back to the coach agent for beta?
 6. Persona: Morgan now, Aria later — confirm.
 7. Curriculum authored against Adrian's actual stack (Phase 0).
