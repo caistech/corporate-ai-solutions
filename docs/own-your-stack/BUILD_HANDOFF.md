@@ -1,20 +1,24 @@
 # Own Your Stack — build handoff
 
-**Date:** 10 December 2026
+**Date:** 10 December 2026 (revised)
 **Status:** decisions locked; nothing built yet. This document is the complete brief for the build session.
-**Host:** Corporate-AI-Solutions app (this repo) for the beta. Extractable later.
-**Distributor:** Prelabz as the proxy distributor; CAS runs the platform.
-**First student:** Adrian (Earnist).
+**Host:** Corporate-AI-Solutions app (this repo) for v1. Extractable later.
+**Distributor:** PreLabz, and any distributor after them. **We onboard the distributor. The distributor onboards their own founder clients.** The operator never onboards a founder.
+**First student:** Adrian (Earnist), free beta seat.
 
 ---
 
 ## 1. What the product is
 
-A guided migration off platform-locked builders (Emergent, Lovable, Base44, Bolt) to an owned stack: GitHub + a coding harness + a deploy target the founder controls.
+A one-off **transition** product for a founder whose builder platform has become friction:
 
-**Promise:** in five modules, you own the repo, the harness and the deploy — and you can change your own code without re-prompting a builder.
+> *You're on this platform. It was great to start. It is now creating friction — buy this and get on your own stack.*
 
-**Who it is for:** a founder who has customers, a domain, or contracts on a builder and has hit the ceiling — one-way exports, credits, no PR review, locked secrets, no data portability.
+**Promise:** in five modules you own the repo, the harness and the deploy — and you can change your own code without re-prompting a builder.
+
+**Who it is for:** a founder with customers, a domain or contracts on a builder (Emergent, Lovable, Base44, Bolt) who has hit the ceiling — one-way exports, credits, no PR review, locked secrets, no data portability.
+
+**Commercial shape:** USD$79 retail, **one-off**, **50/50 revenue share** between GBTA and the distributor. Not a subscription. An ongoing-relationship ecosystem is a later, separate product and is out of scope here.
 
 ---
 
@@ -24,16 +28,16 @@ A guided migration off platform-locked builders (Emergent, Lovable, Base44, Bolt
 
 - The course is a **voice coach** in the Kira/Aria/Morgan shape, mounted in the shared course layout and present across modules.
 - The intake is a **conversation**, not a form. The agent asks, records structured answers through client tools, and adapts.
-- The text fallback is **conversational text**, not a form. It is the shared widget's own, offered after the connection stall, usable end-to-end without a mic.
+- The text fallback is **conversational text**, not a form, and must work end-to-end without a microphone.
 - Deliverables are **live pages** — progress, migration report, next actions — never PDFs.
-
-**The UI shape is fixed by the shared widget; do not fork it.** `@caistech/elevenlabs-convai/react`'s `VoiceWidget` renders: avatar on top (`avatarUrl`), scrolling transcript of every turn (`transcript`, `aria-live`, pinned, copy-as-text), Begin/mic control, and a text input that also appears automatically after the stall. Per vertical only `avatarUrl`, name/theme, the agent's voice ID, the prompt and the tools change.
-
-**The enriched dataset is a first-class output:** structured answers with provenance (`voice` / `text`) and confidence, transcripts under consent, stage timings and drop-off, and the questions the course does not yet answer. That dataset is what tunes wave two and what a distributor sells.
+- **The UI shape is fixed by the shared widget; do not fork it.** `@caistech/elevenlabs-convai/react`'s `VoiceWidget` renders the avatar (`avatarUrl`, `coachName`), the scrolling transcript (`transcript`, `aria-live`, pinned, copy-as-text), Begin/mic control, and a text box. Per vertical only the persona, voice id, prompt and tools change.
+- **The enriched dataset is a first-class output:** structured answers with provenance (`voice` / `text`) and confidence, transcripts under consent, stage timings and drop-off, and the questions the course does not yet answer. It tunes wave two and seeds the later ecosystem.
 
 ---
 
-## 3. The five modules
+## 3. Curriculum — author this before Phase 1
+
+The five modules:
 
 1. **Get the code out.** Export from the builder; make GitHub the source of truth; first PR.
 2. **Own the environment.** Local repo, harness install, accounts, model config (Claude primary, backup model).
@@ -41,184 +45,350 @@ A guided migration off platform-locked builders (Emergent, Lovable, Base44, Bolt
 4. **Work the loop.** Branch → edit → test → review → merge; CI as the gate.
 5. **Own the runtime.** Deploy target, secrets, data, domain cutover, rollback.
 
-Each module: a spoken intro from the coach, one artefact the student produces, and a checkpoint the coach verifies by **pulling progress** — never by asking "did you do it?".
+Each module must define, in `content.ts`:
+
+- **Artefact** — the one thing the student produces.
+- **Checkpoint** — what the coach verifies, by **pulling progress**, never by asking "did you do it?".
+- **Voice minutes** — the budget for that module's conversation.
+
+The per-module minute budgets must sum to within the per-purchase allowance (§8.6). Author the content against Adrian's actual platform and stack; do not invent it at build time.
 
 ---
 
-## 4. Architecture (inside this repo, extractable)
+## 4. Vocabulary — operator, distributor, founder
+
+| Role | Who | Does | Never does |
+|---|---|---|---|
+| **Operator** | Dennis | Onboards distributors, sets the price, sees all | Onboards a founder |
+| **Distributor** | PreLabz | Owns the founder relationship; invites founders; receives 50% | Sees another distributor's seats |
+| **Founder** | e.g. Adrian / Earnist | Pays $79; gets access to the course | Sees the distributor portal |
+
+This is the Kira two-portal shape, and the separation is the requirement, not a nicety.
+
+---
+
+## 5. Architecture
 
 ```
 src/app/own-your-stack/
   layout.tsx                 # metadata + CourseVoiceProvider (persists across navigation)
-  page.tsx                   # landing: promise, who, curriculum, beta CTA
+  page.tsx                   # landing: promise, who, curriculum
   modules/page.tsx           # five modules
   modules/[slug]/page.tsx    # module content + checkpoint
-  progress/page.tsx          # student progress (auth-gated)
+  progress/page.tsx          # founder progress (entitlement-gated)
+src/app/distributor/
+  login/page.tsx             # distributor login (separate door)
+  (panel)/layout.tsx         # auth gate + distributor check + PortalShell
+  (panel)/page.tsx           # portfolio: price set, seats, invite a founder
+  (panel)/actions.ts         # server actions (create checkout, invite)
+src/app/admin/distributors/
+  page.tsx                   # operator: list + invite distributors
+  AddDistributorForm.tsx
+  InviteDistributorForm.tsx
+  actions.ts                 # create distributor + Stripe Express account + account link
+src/app/api/own-your-stack/
+  session/route.ts           # POST conversationId, binds to the verified founder
+  tools/route.ts             # agent tools; secret-checked; identity server-derived
+src/app/api/distributor-portal/
+  checkout/route.ts          # create a Stripe Checkout Session for one founder
+src/app/api/stripe/
+  connect-webhook/route.ts   # checkout.session.completed → activate entitlement
 src/components/own-your-stack/
-  CourseVoiceProvider.tsx    # client component wrapping VoiceWidget (Morgan for beta)
+  CourseVoiceProvider.tsx    # wraps the shared VoiceWidget
   ModuleCard.tsx
   ProgressChecklist.tsx
+src/components/portal/
+  PortalShell.tsx            # distributor chrome (Kira shape)
 src/lib/own-your-stack/
   content.ts                 # the five modules (static, typed)
-  tools.ts                   # course tool implementations (Supabase client passed in)
-  session.ts                 # session-init binding (conversation id -> student)
-src/app/api/own-your-stack/
-  session/route.ts           # POST conversationId, binds to the verified student
-  tools/route.ts             # agent tools; secret-checked; identity server-derived
-  apply/route.ts             # beta application (conversational data already captured; fallback only)
+  pricing.ts                 # THE single price source
+  tools.ts                   # course tools
+  session.ts                 # conversation id -> founder binding
+src/lib/distributor/
+  auth.ts                    # currentUserIsDistributor()
+  connect.ts                 # Stripe Connect helpers
 supabase/migrations/
   20261210000000_own_your_stack.sql
 ```
 
-**Extraction seam:** everything under the `own-your-stack` paths, every table prefixed `course_`, and the distributor identity as config data. Extract to its own repo when the first paid cohort, a second distributor, or a second brand appears — not before.
+**Extraction seam:** everything under the `own-your-stack` and `distributor` paths, every table prefixed `course_`, and the distributor identity and price as config data. Extract when the first paid cohort, a second distributor or a second brand appears.
 
 ---
 
-## 5. Voice wiring (copy the working pattern)
+## 6. Voice wiring — copy `VoiceCoach`, then fix these four things
 
-`src/components/admin/VoiceCoach.tsx` is the in-repo reference. Its usage:
+`src/components/admin/VoiceCoach.tsx` is the in-repo reference: `mode="interview"`, `placement="inline"`, `transcript`, `textFallback`, `textInput`, `clientTools`, `onReady`, `onConnect`. Copy that usage, **and** correct the four deviations:
 
-```tsx
-<VoiceWidget
-  agentId={COACH_AGENT_ID}
-  mode="interview"
-  placement="inline"          // avatar on top, transcript, Begin — the shape
-  timeZone="Australia/Perth"  // the tenant's day, not the viewer's
-  title="…"
-  textFallback
-  textInput
-  clientTools={clientTools}
-  onReady={(controls) => { /* sendUserMessage / sendContextualUpdate */ }}
-  onConnect={async (conversationId) => { /* POST /session to bind identity */ }}
-/>
-```
+1. **Wire `onTextFallbackSubmit`.** `textFallback` only appears when voice can't run, and its submit goes to the *optional* `onTextFallbackSubmit` prop. VoiceCoach does not pass it, so the fallback box accepts text and clears with no handler — the swallowed-input bug documented in `TESTING_STANDARD.md` §2.2. The course's acceptance check ("text-only path completes the whole intake") depends on this handler. Decide what it does with no live session: at minimum, persist the answer and advance the checkpoint; do not clear silently.
+2. **One voice widget per page.** The root layout mounts the legacy `<VoiceAgent />` globally (`src/app/layout.tsx`). `SiteChrome` hides the marketing chrome only on `/admin` (`src/components/layout/SiteChrome.tsx`). Extend it to `/distributor` and `/own-your-stack`, or two sessions mount on top of each other and the cost doubles.
+3. **Idle auto-end.** ElevenLabs bills connected time. The 1200s cap plus a wrap-up warning is not enough; add an inactivity timeout so a walked-away tab stops burning the founder's allowance.
+4. **Identity is server-derived.** The widget never sends an identity the agent relays to tools. `onConnect` posts the conversation id; the session route resolves the founder server-side.
 
-For the course:
-
-- **Agent:** add `OWN_YOUR_STACK_AGENT_ID` to `src/voice.config.ts` (env `NEXT_PUBLIC_ELEVENLABS_AGENT_OWN_YOUR_STACK`, baked fallback once provisioned). For the beta, falling back to `COACH_AGENT_ID` is acceptable only if the prompt is configurable; a dedicated agent is preferred because the prompt and tools differ.
-- **Persona:** Morgan for beta (CAS canonical); Aria later as a branded config. Same engine, different voice/name/avatar.
-- **Mount:** `CourseVoiceProvider` in `src/app/own-your-stack/layout.tsx`, `placement="inline"`. The widget owns its connection and exposes no session handle — a page-level mount dies on navigation.
-- **Identity:** the widget never sends an identity the agent relays to tools. `onConnect` posts the conversation id to `/api/own-your-stack/session`, which binds it to the verified student server-side.
-- **Tools (client tools):** `record_answer({field,value})`, `get_progress()`, `get_module({slug})`, `next_module()`, `book_help()`, `email_module({slug})`. Implement them in `CourseVoiceProvider` calling the cookie-authed routes, exactly as `VoiceCoach` does.
-- **Limits:** 1200s cap; browser-side wrap-up warning (the agent has no clock); text fallback; HMAC on the post-call webhook.
+Also confirmed against the installed package types: `avatarUrl`, `coachName`, `transcript`, `onReady`, `textInput`, `textFallback`, `onTextFallbackSubmit`, `clientTools`, `onConnect` all exist. **Re-verify against the version installed on the build branch** — the reference file predates several minors.
 
 ---
 
-## 6. Data model (`course_` prefix, RLS on)
+## 7. Data model (`course_` prefix, RLS on every table)
 
 | Table | Purpose |
 |---|---|
-| `course_students` | user id, platform, stack, cohort, status, beta window |
+| `course_students` | user id, platform, stack, cohort, status |
 | `course_sessions` | conversation id, agent, stage, duration, outcome |
 | `course_answers` | field, value, provenance (`voice`/`text`), confidence, asked_at |
 | `course_progress` | module state: started, artefact link, checkpoint passed, next action |
 | `course_events` | drop-off, questions asked, blockers named |
+| `course_distributors` | name, owner_user_id, contact, `stripe_account_id`, `charges_enabled`, `payouts_enabled`, `share_bps`, status |
+| `course_entitlements` | the commercial seat + settlement ledger (below) |
 
-- RLS: a student reads/writes only their own rows; the tool route uses the service role after resolving the student from the session.
-- Raw transcripts stay in our Supabase under consent; Mnemo gets only distilled, non-PII conclusions (per `DATA_STANDARD`).
+`course_entitlements` is the join between the distributor, the founder and the money. It must **snapshot the commercial terms** so a later price change never rewrites history:
+
+```
+id, distributor_id, email, student_user_id,
+status: invited | paid | active | completed | refunded | revoked,
+price_cents, currency, tax_basis, distributor_share_bps,   -- snapshot at grant
+voice_minutes_allowance,
+stripe_session_id, stripe_payment_intent_id,
+invited_at, granted_at, refunded_at
+```
+
+**RLS.**
+- A founder reads/writes only their own `course_*` rows, and reaches the course only with an entitlement.
+- A distributor reads/writes entitlements where `distributor_id` is theirs, via a `SECURITY DEFINER` helper (`course_user_is_distributor_for(uuid)`) modelled on `@caistech/db-schema`'s `get_user_org_id`/`get_user_role` — plpgsql, to avoid RLS recursion (42P17).
+- The operator reads all; tool and webhook routes use the service role only after resolving identity server-side.
 - Every answer carries provenance; an answer with no provenance is a bug.
 
 ---
 
-## 7. Reuse map — no greenfield
+## 8. Distributor portal (the Kira shape)
 
-| Need | Use |
-|---|---|
-| Auth | `@caistech/corporate-components` `AuthForm` + CAS `/auth/callback` |
-| Voice engine | `@caistech/elevenlabs-convai` + `VoiceWidget` (`/react`) |
-| Structured interview | client tools on the coach; `@caistech/discovery-agent` only for a disposable extraction flow |
-| Beta window / caps | `@caistech/beta-gate` |
-| Email | `@caistech/email-send` + `@caistech/email-compliance` |
-| Attribution | `@caistech/attribution` |
-| Admin | CAS `src/components/admin`, `/admin` patterns |
-| Page chrome | CAS components (`corporate-components`: explanatory header, layout) |
-| Bug reporting | `@caistech/sayfix-embed` in the course layout, per standard |
+### 8.1 Two portals, two doors
 
-New code: the route group, the `course_*` tables, the coach tools, the content. No new auth, voice, email or admin stack.
+- **Operator:** `/admin/distributors` — invite a distributor, see Connect status and seats sold.
+- **Distributor:** `/distributor/login` → `/distributor` — invite founders, see only their own seats and their share.
+- The founder never sees either portal; they see `/own-your-stack`.
+
+### 8.2 Operator side — `src/app/admin/distributors/`
+
+Mirrors Kira's `app/admin/(panel)/distributors/`:
+
+- List distributors with Connect status (`charges_enabled`, `payouts_enabled`), seats sold, revenue.
+- **Invite a distributor:** create the `course_distributors` row, create a Stripe **Express** connected account, create an Account Link, email it. State the consequence before the click (`PRODUCT_STANDARDS` §9).
+- Failure states are explicit: a distributor who has not completed Connect onboarding cannot invite founders, and the page says so rather than showing a button that fails.
+- Add a **Distributors** item to `AdminNav`.
+
+### 8.3 Distributor side — `src/app/distributor/`
+
+Mirrors Kira's `app/distributor/(panel)/`:
+
+- **Layout gate** (`(panel)/layout.tsx`): `getAuthUser()` → redirect to `/distributor/login`; `currentUserIsDistributor()` → redirect to a clear "not a distributor" surface; then `PortalShell` with nav and sign-out.
+- **Explanatory header** at the top: what this is, what to do, why it matters (`PRODUCT_STANDARDS` §5).
+- **The price set, shown plainly** (§8.5): retail, their share, our share, what's included.
+- **Seats table:** founder email, status, granted date, share.
+- **Invite a founder:** enter an email → creates an `invited` entitlement → creates a Stripe Checkout Session → emails the founder the pay link.
+- **Connect banner:** until `payouts_enabled`, the page explains the pending Stripe onboarding and offers the Account Link. Nothing else is enabled.
+
+### 8.4 The flow, end to end
+
+1. Operator invites PreLabz → PreLabz accepts → completes Stripe Connect onboarding (KYC) → `payouts_enabled = true`.
+2. PreLabz invites a founder (Adrian) → `course_entitlements` row `invited` + Checkout link.
+3. Adrian pays $79 → Stripe splits automatically (§8.6) → `checkout.session.completed` webhook activates the entitlement.
+4. Adrian receives access, signs in, lands in `/own-your-stack` with their allowance.
+5. **The operator never touches Adrian.**
+
+### 8.5 The price set — one source
+
+`src/lib/own-your-stack/pricing.ts` is the only place a number exists:
+
+```
+OYS_PLAN = {
+  retailCents: 7900,
+  currency: 'AUD',          // settlement currency — see open decision
+  taxBasis: 'incl',         // 'incl' | 'excl' — OPEN, operator decision
+  distributorShareBps: 5000,
+  voiceAllowanceMinutes: 180,
+}
+```
+
+Every surface derives from it: the retailer page, the distributor portal, the Checkout Session, the entitlement snapshot. **No literal "$79" anywhere.** Every displayed price shows its tax qualifier (`PRODUCT_STANDARDS` §9), derived from the currency record, never typed.
+
+### 8.6 The money — Stripe Connect, automatic at payment
+
+**Yes, Stripe automates this.** The model for v1 is **destination charges on the existing CAS Stripe account**:
+
+- Each distributor gets a Stripe **Express** connected account. `stripe_account_id` lives on `course_distributors`.
+- The founder pays through a Checkout Session created by `/api/distributor-portal/checkout` (built by the distributor, not the operator):
+
+```
+stripe.checkout.sessions.create({
+  mode: 'payment',
+  line_items: [{ price_data: { currency, product_data, unit_amount: retailCents }, quantity: 1 }],
+  payment_intent_data: {
+    transfer_data: { destination: distributor.stripe_account_id },
+    application_fee_amount: retailCents * distributorShareBps / 10000,
+  },
+  metadata: { distributor_id, entitlement_id },
+})
+```
+
+- Stripe transfers the distributor's 50% at the moment of payment; the platform keeps the other 50%.
+- Activation is on the **webhook**, not the success page: `checkout.session.completed` → verify the metadata → claim on the event id (reuse `@caistech/subscription-billing`'s idempotency pattern) → set the entitlement `active` → email access.
+- **Refund/chargeback:** `stripe.refunds.create({ payment_intent, reverse_transfer: true, refund_application_fee: true })` → set the entitlement `refunded` and revoke access. Both halves reverse.
+- **Who bears Stripe's processing fee:** with destination charges, the platform does. State it in the distributor portal so the split is not a surprise.
+- **Alternative, not now:** direct charges on the distributor's account with a 50% application fee — use only if the distributor must be merchant of record and set their own price. That contradicts the fixed price set, so do not build it in v1.
+- **No shared Connect helper exists today.** `@caistech/subscription-billing` covers subscriptions, not one-off Connect splits; reuse its webhook idempotency, and if a second product needs the same split, extract a shared package rather than fork (R6).
+
+**Prerequisites (operator actions before the build):** enable Connect on the CAS Stripe account; decide the settlement currency; decide the GST basis. Until Connect is enabled, the checkout route cannot create a transfer.
+
+### 8.7 Settlement
+
+Because Stripe pays the distributor at the moment of payment, there is no monthly remittance to build. The entitlement ledger exists for **access and reconciliation**: seats granted × share = what Stripe should have transferred. A monthly reconciliation report in the operator view is enough for v1.
+
+### 8.8 Kira reference map (read these, adapt the shape)
+
+- `Kira/app/admin/(panel)/distributors/page.tsx`, `AddDistributorForm.tsx`, `InviteDistributorForm.tsx`, `DistributorActions.tsx`, `actions.ts`
+- `Kira/app/distributor/(panel)/layout.tsx`, `page.tsx`, `actions.ts`, `CreateClientOrgForm.tsx`
+- `Kira/app/distributor/login/page.tsx`
+- `Kira/components/PortalShell.tsx`
+- `Kira/lib/auth.ts` (`currentUserIsDistributor`), `Kira/lib/portal.ts` (`getAuthorisedPortals`)
+- Kira's `distributor_portfolio` table and `auth_user_is_distributor_for`
+
+**Adaptation:** Kira provisions a client *organisation* + invites an owner. A course seat is a *person*, so `course_entitlements` replaces `distributor_portfolio` and the org hierarchy. Same shape, lighter model.
 
 ---
 
-## 8. Business framing
+## 9. Reuse map
 
-- **Lane:** studio-in-residence (lane 2) for the beta; distributor-distributed when it monetises. Not direct-to-founder as a product (Rule 15).
-- **Distributor:** Prelabz as proxy. Distributor identity is config, never hardcoded, so a second distributor is a row.
-- **Extraction:** own repo when the first paid cohort, a second distributor or a second brand appears.
-- **Price:** not set for beta. Do not display a price or trial term before the Stripe config exists (`@caistech/portfolio-gate` offer-claims check).
+| Need | Use | Status |
+|---|---|---|
+| Auth surface | `@caistech/corporate-components` `AuthForm` + CAS `/auth/callback` | installed |
+| Voice engine | `@caistech/elevenlabs-convai` + `VoiceWidget` (`/react`) | installed (verify version) |
+| Bug reporting | `@caistech/sayfix-embed` | **already global in root layout — do not add a second** |
+| Page chrome | CAS components; explanatory header | installed |
+| Admin | CAS `src/components/admin` + `AdminNav` | installed |
+| Payments | Stripe SDK (already in CAS) + Connect | installed; Connect to enable |
+| Email (access link, receipts) | `@caistech/email-send` + `@caistech/email-compliance` | **to install** |
+| Beta window / caps | none — a per-purchase allowance, not `beta-gate` | n/a |
+| Attribution | none — the distributor brings the founder | n/a |
+
+New code: the course routes, the distributor portal, the operator page, the `course_*` tables, the Connect checkout + webhook, the tools, the content. No new auth, voice or admin stack.
 
 ---
 
-## 9. Regulatory (voice-first raises these)
+## 10. Business framing
 
-- **Voice consent (I3):** the ElevenLabs vendor modal applies; the privacy policy must name recording/transcription and the processors. Reconcile product copy with the modal.
-- **Privacy/terms (I1/I2):** real `/privacy` and `/terms`; no placeholders. CAS entity/ABN now; the distributor's when Prelabz fronts it.
+- **One-off, not recurring.** $79 retail, 50/50. No subscription, no billing spine in the app.
+- **Distributor-led from day one.** PreLabz owns the founder relationship and the storefront conversation; CAS runs the platform and sets the price. This is Rule 15's shape — the distributor already acts for the founders and holds the relationship.
+- **The ecosystem is later.** Any ongoing-relationship product is a separate build, seeded by this course's dataset. Do not build it now (`THIN_MVP_RUBRIC`: full experience, zero scale infrastructure).
+- **Cost envelope.** Voice runs on our ElevenLabs key (~7.7c/min, billed on connected time). At ~$35/seat net of GST and fees, a 150–180 minute allowance holds ~50–60% contribution. The allowance is a hard cap (warn 80%, block 100%, R14).
+- **Price display.** From the currency record, with its tax qualifier. Never a literal.
+
+---
+
+## 11. Regulatory (`REGULATORY_INCLUSIONS`)
+
+- **Voice consent (I3):** the ElevenLabs vendor modal applies; the privacy policy must name recording, transcription and the processors. Reconcile product copy with the modal.
+- **Privacy/terms (I1/I2):** real pages, no `REPLACE` markers. **Trigger A applies**: the founder is PreLabz's client, so the founder-facing surfaces carry **PreLabz's** entity and ABN, with CAS named as the platform. Confirm before the first paid seat.
 - **Retention:** state how long transcripts and answers are kept; offer deletion.
-- **Sender identity:** CAS now; distributor identity later.
+- **Payments:** the Checkout page and receipt must name the merchant of record (decided by the charge model in §8.6) and show the tax qualifier.
 
 ---
 
-## 10. Build order (phases)
+## 12. Build order
 
-**Phase 1 — skeleton (this session's successor):**
-1. Route group + layout + landing + the five module pages (static content).
-2. `CourseVoiceProvider` with `VoiceWidget` (inline, Morgan/coach agent), transcript, text fallback.
-3. `20261210000000_own_your_stack.sql` with the five tables + RLS.
-4. `/api/own-your-stack/session` binding; tool route scaffold with secret check and server-derived identity.
-5. Progress page + `ProgressChecklist` (auth-gated).
+**Phase 0 — decisions and prerequisites (operator):** GST basis; settlement currency; enable Stripe Connect; author the curriculum (§3).
 
-**Phase 2:** tools wired end-to-end (`record_answer`, `get_progress`, `get_module`, `next_module`), module checkpoints, `beta-gate` window.
-**Phase 3:** emails (receipt, module nudges), admin list, attribution.
-**Phase 4:** `/voice-auditor` + naive-tester pass at 375px and 1440px; text-only run; then Adrian starts.
+**Phase 1 — skeleton + portals:**
+1. Course routes, layout, landing, five module pages.
+2. `CourseVoiceProvider` with the shared widget; the four fixes in §6.
+3. `20261210000000_own_your_stack.sql` with the seven tables + RLS.
+4. Session route + tool route scaffold.
+5. Operator `/admin/distributors` (invite + Connect onboarding).
+6. Distributor `/distributor/login` + `/distributor` (portfolio, price set, invite a founder).
+7. Checkout route + Connect webhook + entitlement activation.
+8. Progress page + `ProgressChecklist` (entitlement-gated).
+
+**Phase 2:** tools end-to-end (`record_answer`, `get_progress`, `get_module`, `next_module`, `book_help`, `email_module`), module checkpoints, allowance enforcement.
+
+**Phase 3:** emails (access link, module nudges), operator reconciliation view.
+
+**Phase 4:** `/voice-auditor` + naive-tester at 375px and 1440px, **both portals**, plus a text-only run. Then Adrian starts.
 
 ---
 
-## 11. Acceptance checks
+## 13. Acceptance checks
 
-- Text-only path completes the whole intake without a mic.
+- Text-only path completes the whole intake without a mic, and typed answers are persisted — not swallowed.
 - The transcript shows every turn, including typed ones.
-- Refreshing or navigating between modules does not drop the session.
-- The coach pulls progress; it never asks the student to confirm a step it can read.
-- No price is displayed before Stripe config exists.
-- `npm run typecheck` and `npm run build` pass; RLS verified on all five tables.
-- 375px and 1440px both complete the primary action.
+- Navigating between modules does not drop the session.
+- The coach pulls progress; it never asks the founder to confirm a step it can read.
+- **Operator invites a distributor → the distributor completes Connect → `payouts_enabled` is true.**
+- **Distributor invites a founder → the founder pays → Stripe transfers 50% to the distributor and keeps 50% on the platform → the entitlement activates → the founder reaches the course.**
+- **The operator never touches the founder.**
+- A distributor sees only their own seats; another distributor's seats are invisible.
+- A founder with no active entitlement cannot reach `/own-your-stack/progress`.
+- A refund reverses both halves and revokes access.
+- Every rendered price matches the tax-suffix pattern exactly once and comes from `pricing.ts`.
+- `npm run typecheck` and `npm run build` pass; RLS verified on all seven tables.
+- 375px and 1440px both complete the primary action in both portals.
 
 ---
 
-## 12. Open decisions (for the operator)
+## 14. Open decisions
 
-1. Dedicated agent now, or fallback to the coach agent for beta?
-2. Persona: Morgan now, Aria later — confirm.
-3. Beta terms: free / nominal / case-study consent wording.
-4. Privacy/terms copy approval before the first student.
+1. GST basis — is $79 inclusive or plus GST?
+2. Settlement currency — AUD (recommended, matches the CAS Stripe account) or USD?
+3. Charge model — destination charges (recommended v1) or direct charges (distributor as merchant)?
+4. Who bears Stripe processing fees and refunds — destination charges put both on the platform; confirm.
+5. Dedicated agent now, or fall back to the coach agent for beta?
+6. Persona: Morgan now, Aria later — confirm.
+7. Curriculum authored against Adrian's actual stack (Phase 0).
+8. Distributor share fixed at 50%, or per-distributor?
 
 ---
 
-## 13. New-session kickoff prompt
+## 15. Kickoff prompt for the build session
 
 ```
 Read docs/own-your-stack/BUILD_HANDOFF.md in full before doing anything.
 
 Build Phase 1 as a single PR:
-- the route group src/app/own-your-stack (layout, landing, modules, progress)
-- src/components/own-your-stack/CourseVoiceProvider.tsx using @caistech/elevenlabs-convai/react VoiceWidget (placement="inline", transcript, textFallback, textInput) mounted in the layout
-- the content file for the five modules
-- supabase/migrations/20261210000000_own_your_stack.sql with the five course_ tables and RLS
-- api/own-your-stack/session and a tools route scaffold
+- src/app/own-your-stack (layout, landing, modules, progress)
+- src/components/own-your-stack/CourseVoiceProvider.tsx using @caistech/elevenlabs-convai/react
+  VoiceWidget (placement="inline", transcript, textFallback, textInput, onTextFallbackSubmit)
+  mounted in the layout
+- src/app/distributor (login + (panel)) and src/app/admin/distributors
+- src/components/portal/PortalShell.tsx
+- src/lib/own-your-stack (content, pricing, tools, session) and src/lib/distributor (auth, connect)
+- src/app/api/own-your-stack (session, tools)
+- src/app/api/distributor-portal/checkout and src/app/api/stripe/connect-webhook
+- supabase/migrations/20261210000000_own_your_stack.sql (seven course_ tables + RLS)
+
+Allowed edits outside the above:
+- src/components/layout/SiteChrome.tsx (hide marketing chrome + legacy voice agent on
+  /own-your-stack and /distributor)
+- src/middleware.ts (gate /distributor, /api/distributor-portal, /own-your-stack)
+- src/components/admin/AdminNav.tsx (Distributors item)
+- src/voice.config.ts (agent id)
 
 Rules:
-- Reuse existing modules per the reuse map. Do not fork VoiceWidget. Do not build auth, email or admin.
-- Do not touch files outside src/app/own-your-stack, src/components/own-your-stack, src/lib/own-your-stack, src/voice.config.ts and the migration.
+- Reuse existing modules per the reuse map. Do not fork VoiceWidget. Do not build auth, email or
+  admin from scratch.
 - Voice-first; no form-first intake; no PDFs.
+- Wire onTextFallbackSubmit; one voice widget per page.
+- Price only from src/lib/own-your-stack/pricing.ts.
 - Run typecheck and build; report exactly what was run and what was not.
 - Open a PR; do not merge.
 ```
 
 ---
 
-## 14. Reference documents
+## 16. Reference documents
 
 - `docs/VOICE_COACH_PLAN.md` — the existing coach plan.
-- `src/components/admin/VoiceCoach.tsx` — the working Kira-shape implementation in this app.
+- `src/components/admin/VoiceCoach.tsx` — the working Kira-shape implementation.
 - `src/voice.config.ts` — agent IDs.
-- `cais-shared-services/PRODUCT_STANDARDS.md` §6 (voice) and `VOICE_SESSION_LIFECYCLE.md`.
+- `cais-shared-services/PRODUCT_STANDARDS.md` §4, §5, §6, §9 and `VOICE_SESSION_LIFECYCLE.md`.
 - `cais-shared-services/DATA_STANDARD.md` — where the enriched dataset lives.
-- `cais-shared-services/REGULATORY_INCLUSIONS.md` — voice consent and legal surfaces.
+- `cais-shared-services/REGULATORY_INCLUSIONS.md` — voice consent, Trigger A, price display.
+- `cais-shared-services/TESTING_STANDARD.md` §2.2, §2.6 — swallowed input and degraded success.
+- `Kira/app/distributor/` and `Kira/app/admin/(panel)/distributors/` — the portal shape.
