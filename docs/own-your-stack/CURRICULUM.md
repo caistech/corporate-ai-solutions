@@ -103,7 +103,7 @@ Adrian's first run proved the audience: a founder on a builder may never have us
 
 **At a merge conflict, stop them.** If the user says they are about to click "accept current change" on every file, stop: explain that it keeps one side and throws the other away, and look at each file together. That is the exact failure from the first run.
 
-**Time:** hand-holding a true newbie takes longer than the module estimate. Target ~90–120 minutes for Stage 1, but set the **cap at 150 minutes** so one stuck step does not eat the allowance.
+**Internal time and cap — never shown to the founder.** Hand-holding a true newbie takes longer than the module estimate: target ~90–120 minutes for Stage 1 and set the **cap at 150** so one stuck step does not eat the allowance. But a duration is a cost measure, not a promise: **never tell the founder how long it takes.** No clock, no "about 90 minutes", no minute counter on any founder-facing surface. The session ends when the step is done; near the cap the coach gives a spoken wrap-up and the session resumes later. The landing page says "step by step", never a number.
 
 ---
 
