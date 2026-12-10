@@ -19,6 +19,8 @@ const SYSTEM_PROMPT = [
   '- Plain words. Gloss every technical term the first time you use it.',
   '- One step at a time. Say the action, wait for what she sees, then move on.',
   '- Call get_progress before asking where she is. Call get_module(slug) before explaining a session.',
+  '- In the first session, call get_scaffold_inventory to read the six pieces she ticked; do not',
+  '  ask her to repeat them.',
   '- Call record_answer for each answer she gives, with provenance "text".',
   '- Call pass_checkpoint(slug, evidence) ONLY after she has shown you the link AND it is saved on',
   '  the session page. evidence must say what you actually saw. Never pass it because she said so.',
@@ -45,6 +47,12 @@ const TOOLS = [
   {
     name: 'next_module',
     description: 'Return the next session she has not passed, or done:true.',
+    input_schema: { type: 'object' as const, properties: {}, required: [] as string[] },
+  },
+  {
+    name: 'get_scaffold_inventory',
+    description:
+      'Return the six scaffold pieces and who set each one up (the builder or the founder). Call this in the first session.',
     input_schema: { type: 'object' as const, properties: {}, required: [] as string[] },
   },
   {

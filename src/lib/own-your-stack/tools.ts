@@ -123,5 +123,39 @@ export async function runCourseTool(
     return { ok: true, data: { passed: slug } }
   }
 
+  if (tool === 'get_scaffold_inventory') {
+    const inventory = moduleBySlug('inventory-the-scaffold')
+    const questions = inventory?.checklist ?? []
+
+    if (questions.length === 0) return { ok: true, data: { items: [] } }
+
+    const { data } = await admin
+      .from('course_answers')
+      .select('field, value, asked_at')
+      .eq('student_id', studentId)
+      .in(
+        'field',
+        questions.map((q) => q.field)
+      )
+      .order('asked_at', { ascending: false })
+
+    const latest = new Map<string, string>()
+    for (const row of data ?? []) {
+      const field = row.field as string
+      if (!latest.has(field)) latest.set(field, row.value as string)
+    }
+
+    return {
+      ok: true,
+      data: {
+        items: questions.map((q) => ({
+          field: q.field,
+          label: q.label,
+          value: latest.get(q.field) ?? null,
+        })),
+      },
+    }
+  }
+
   return { ok: false, error: 'unknown tool' }
 }

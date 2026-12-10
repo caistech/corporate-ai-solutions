@@ -5,6 +5,7 @@ import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
 import { moduleBySlug } from '@/lib/own-your-stack/content'
 import { SubmitButton } from '@/components/own-your-stack/SubmitButton'
+import { ScaffoldInventoryForm } from '@/components/own-your-stack/ScaffoldInventoryForm'
 import { saveArtefact } from './actions'
 
 export const dynamic = 'force-dynamic'
@@ -55,6 +56,23 @@ export default async function ModulePage({ params }: { params: { slug: string } 
   }
 
   const isNote = mod.artefactKind === 'note'
+  const isChecklist = mod.artefactKind === 'checklist'
+
+  let scaffoldAnswers: Record<string, string> = {}
+  if (isChecklist && mod.checklist && access.studentId) {
+    const fields = mod.checklist.map((q) => q.field)
+    const { data } = await supabaseAdmin()
+      .from('course_answers')
+      .select('field, value, asked_at')
+      .eq('student_id', access.studentId)
+      .in('field', fields)
+      .order('asked_at', { ascending: false })
+
+    for (const row of data ?? []) {
+      const field = row.field as string
+      if (!(field in scaffoldAnswers)) scaffoldAnswers[field] = row.value as string
+    }
+  }
 
   return (
     <article className="space-y-8">
@@ -86,61 +104,78 @@ export default async function ModulePage({ params }: { params: { slug: string } 
         <p className="mt-2 text-sm text-gray-light">{mod.checkpoint}</p>
       </section>
 
-      <section>
-        <h2 className="text-lg">{isNote ? 'Your list' : 'Your link'}</h2>
-        <p className="mt-2 text-sm text-gray-light">
-          {isNote
-            ? 'Write the six pieces and who set each one up. Morgan reads this when you talk to her; it is what she checks against.'
-            : 'Paste the link to what you produced — the repo, the branch, the pull request, the live URL. Morgan checks it when you next talk to her; this link is what she looks at.'}
-        </p>
-
-        <form action={saveArtefact} className="mt-4 space-y-3">
-          <input type="hidden" name="slug" value={mod.slug} />
-          {isNote ? (
-            <label className="block">
-              <span className="text-sm text-gray-light">
-                What the builder set up, and what you set up
-              </span>
-              <textarea
-                name="artefact_note"
-                required
-                rows={6}
-                defaultValue={artefactNote ?? ''}
-                placeholder={
-                  'Sign-in — the builder\nDatabase — the builder\nFile storage — the builder\nEnvironment variables — the builder\nDeploy — the builder\nDomain — me'
-                }
-                className="mt-1 w-full rounded-lg border border-gray-border bg-black px-3 py-2 text-base text-white outline-none focus:border-accent"
-              />
-            </label>
-          ) : (
-            <label className="block">
-              <span className="text-sm text-gray-light">Link to what you made</span>
-              <input
-                type="url"
-                name="artefact_url"
-                required
-                defaultValue={artefactUrl ?? ''}
-                placeholder="https://github.com/you/your-app"
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-border bg-black px-3 text-base text-white outline-none focus:border-accent"
-              />
-            </label>
+      {isChecklist ? (
+        <section>
+          <h2 className="text-lg">Your answers</h2>
+          <p className="mt-2 text-sm text-gray-light">
+            Who set each one up — the builder, or you? Morgan sees your answers and carries them into
+            the next sessions.
+          </p>
+          <div className="mt-4">
+            <ScaffoldInventoryForm
+              slug={mod.slug}
+              items={mod.checklist ?? []}
+              initial={scaffoldAnswers}
+            />
+          </div>
+          {artefactNote && (
+            <p className="mt-3 whitespace-pre-wrap text-sm text-gray-light">
+              Saved: <span className="text-accent">{artefactNote}</span>
+            </p>
           )}
-          <SubmitButton pendingLabel="Saving…">
-            {isNote ? 'Save your list' : 'Save your link'}
-          </SubmitButton>
-        </form>
+        </section>
+      ) : (
+        <section>
+          <h2 className="text-lg">{isNote ? 'Your list' : 'Your link'}</h2>
+          <p className="mt-2 text-sm text-gray-light">
+            {isNote
+              ? 'Write what you produced. Morgan reads this when you talk to her; it is what she checks against.'
+              : 'Paste the link to what you produced — the repo, the branch, the pull request, the live URL. Morgan checks it when you next talk to her; this link is what she looks at.'}
+          </p>
 
-        {isNote && artefactNote && (
-          <p className="mt-3 whitespace-pre-wrap text-sm text-gray-light">
-            Saved: <span className="text-accent">{artefactNote}</span>
-          </p>
-        )}
-        {!isNote && artefactUrl && (
-          <p className="mt-3 break-all text-sm text-gray-light">
-            Saved: <span className="text-accent">{artefactUrl}</span>
-          </p>
-        )}
-      </section>
+          <form action={saveArtefact} className="mt-4 space-y-3">
+            <input type="hidden" name="slug" value={mod.slug} />
+            {isNote ? (
+              <label className="block">
+                <span className="text-sm text-gray-light">What you produced</span>
+                <textarea
+                  name="artefact_note"
+                  required
+                  rows={6}
+                  defaultValue={artefactNote ?? ''}
+                  className="mt-1 w-full rounded-lg border border-gray-border bg-black px-3 py-2 text-base text-white outline-none focus:border-accent"
+                />
+              </label>
+            ) : (
+              <label className="block">
+                <span className="text-sm text-gray-light">Link to what you made</span>
+                <input
+                  type="url"
+                  name="artefact_url"
+                  required
+                  defaultValue={artefactUrl ?? ''}
+                  placeholder="https://github.com/you/your-app"
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-border bg-black px-3 text-base text-white outline-none focus:border-accent"
+                />
+              </label>
+            )}
+            <SubmitButton pendingLabel="Saving…">
+              {isNote ? 'Save your list' : 'Save your link'}
+            </SubmitButton>
+          </form>
+
+          {isNote && artefactNote && (
+            <p className="mt-3 whitespace-pre-wrap text-sm text-gray-light">
+              Saved: <span className="text-accent">{artefactNote}</span>
+            </p>
+          )}
+          {!isNote && artefactUrl && (
+            <p className="mt-3 break-all text-sm text-gray-light">
+              Saved: <span className="text-accent">{artefactUrl}</span>
+            </p>
+          )}
+        </section>
+      )}
 
       <p>
         <Link href="/own-your-stack/modules" className="text-sm text-accent underline underline-offset-4">
