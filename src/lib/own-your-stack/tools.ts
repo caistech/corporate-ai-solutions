@@ -157,5 +157,31 @@ export async function runCourseTool(
     }
   }
 
+  if (tool === 'get_repo_context') {
+    const { data: progress } = await admin
+      .from('course_progress')
+      .select('artefact_url')
+      .eq('student_id', studentId)
+      .eq('module_slug', 'connect-the-repo')
+      .maybeSingle()
+
+    const { data: path } = await admin
+      .from('course_answers')
+      .select('value')
+      .eq('student_id', studentId)
+      .eq('field', 'repo_local_path')
+      .order('asked_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    return {
+      ok: true,
+      data: {
+        repo_url: progress?.artefact_url ?? null,
+        repo_local_path: path?.value ?? null,
+      },
+    }
+  }
+
   return { ok: false, error: 'unknown tool' }
 }

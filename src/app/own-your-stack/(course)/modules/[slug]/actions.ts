@@ -21,6 +21,7 @@ export async function saveArtefact(formData: FormData): Promise<void> {
   const access = await getCourseAccess()
   if (!access.studentId) return
 
+  const admin = supabaseAdmin()
   const isNote = mod.artefactKind === 'note'
   const note = String(formData.get('artefact_note') ?? '').trim()
   const url = String(formData.get('artefact_url') ?? '').trim()
@@ -46,6 +47,26 @@ export async function saveArtefact(formData: FormData): Promise<void> {
   if (error) {
     console.error('[own-your-stack/artefact] save failed:', error.message)
     return
+  }
+
+  // Session 2 also captures the folder on her computer, so Session 3's `cd` is filled in.
+  if (slug === 'connect-the-repo') {
+    const repoLocalPath = String(formData.get('repo_local_path') ?? '').trim()
+
+    if (repoLocalPath) {
+      await admin
+        .from('course_answers')
+        .delete()
+        .eq('student_id', access.studentId)
+        .eq('field', 'repo_local_path')
+
+      await admin.from('course_answers').insert({
+        student_id: access.studentId,
+        field: 'repo_local_path',
+        value: repoLocalPath,
+        provenance: 'text',
+      })
+    }
   }
 
   revalidatePath(`/own-your-stack/modules/${slug}`)
