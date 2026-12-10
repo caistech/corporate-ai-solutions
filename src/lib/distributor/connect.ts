@@ -79,8 +79,10 @@ export async function createSeatCheckout(args: {
         },
       ],
       payment_intent_data: { application_fee_amount: plan.distributorShareCents },
+      // `customer_update` is only valid with an existing Customer; Checkout collects the
+      // address for automatic tax when this is required.
       automatic_tax: { enabled: true },
-      customer_update: { address: 'auto' },
+      billing_address_collection: 'required',
       success_url: `${appBaseUrl()}/own-your-stack?paid=1`,
       cancel_url: `${appBaseUrl()}/own-your-stack`,
       metadata: {
