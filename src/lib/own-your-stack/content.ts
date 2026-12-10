@@ -22,6 +22,12 @@ export interface CourseModule {
   artefactKind: 'link' | 'note' | 'checklist'
   /** For `checklist`: the standard questions and the answer field each one saves to. */
   checklist?: { field: string; label: string }[]
+  /**
+   * The guided steps. A non-technical founder does not "install Claude Code" — she is told, one
+   * step at a time, exactly what to open and what to paste. Morgan hands these out individually;
+   * the page is the reference she can re-read. `command` is copyable.
+   */
+  steps?: { title: string; detail: string; command?: string }[]
 }
 
 export const COURSE_MODULES: CourseModule[] = [
@@ -77,7 +83,55 @@ export const COURSE_MODULES: CourseModule[] = [
     goal:
       'A coding assistant on your own computer, pointed at your repo — and a verified answer on whether the code runs outside the builder.',
     youDo:
-      'Clone the repo (download your copy). Run the install. Start it locally. Install Claude Code — an AI assistant on your own computer — point it at the folder, and ask it to explain the home page.',
+      'Work through these with Morgan, one at a time. She gives you the exact command for your computer and waits for what you see before the next one — you do not have to work out any of it yourself.',
+    steps: [
+      {
+        title: 'Open the terminal',
+        detail:
+          'On a Mac: press Command and Space, type Terminal, press Enter. On Windows: press the Windows key, type PowerShell, press Enter. Tell Morgan when the window is open.',
+      },
+      {
+        title: 'Check Node is installed',
+        detail:
+          'Paste this and press Enter. If you see a number like v20 or higher, you are good. If it says "command not found" or "not recognized", stop and tell Morgan — she will help you install Node first.',
+        command: 'node --version',
+      },
+      {
+        title: 'Install the coding assistant',
+        detail:
+          'Paste this and press Enter. It may take a minute. Copy the last line and tell Morgan what it says.',
+        command: 'npm install -g @anthropic-ai/claude-code',
+      },
+      {
+        title: 'Go to your repo folder',
+        detail:
+          'Morgan gives you the exact path from the last session. Paste cd and the path, then press Enter.',
+        command: 'cd path/to/your-repo',
+      },
+      {
+        title: 'Start the assistant',
+        detail:
+          'Paste this and press Enter. The first time it asks you to sign in — follow the prompt and Morgan will walk you through it.',
+        command: 'claude',
+      },
+      {
+        title: 'Ask it about your own app',
+        detail:
+          'Paste this question into the assistant and press Enter. Copy its answer into your notes below — that answer is the check.',
+        command: 'Explain what the home page of this app renders.',
+      },
+      {
+        title: 'Start your app on your computer',
+        detail:
+          'Paste the first line, wait for it to finish, then the second. If the app starts, note the local address. If it errors, copy the first error line into your notes.',
+        command: 'npm install\nnpm run dev',
+      },
+      {
+        title: 'Stop it and write your notes',
+        detail:
+          'Press Control and C to stop the app, then fill in "What you found" below: what the assistant said, whether the app started, and any error.',
+      },
+    ],
     why:
       'You get a second way to change the code that spends no credits and waits for no builder. Then we probe whether the code actually runs outside the platform.',
     proves:

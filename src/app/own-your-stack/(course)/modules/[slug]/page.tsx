@@ -5,6 +5,7 @@ import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
 import { COURSE_MODULES, moduleBySlug } from '@/lib/own-your-stack/content'
 import { SubmitButton } from '@/components/own-your-stack/SubmitButton'
+import { CommandBlock } from '@/components/own-your-stack/CommandBlock'
 import { ScaffoldInventoryForm } from '@/components/own-your-stack/ScaffoldInventoryForm'
 import { saveArtefact } from './actions'
 
@@ -88,7 +89,27 @@ export default async function ModulePage({ params }: { params: { slug: string } 
       <section>
         <h2 className="text-lg">You do</h2>
         <p className="mt-2 text-gray-light">{mod.youDo}</p>
-        <p className="mt-2 text-sm text-gray-light">
+
+        {mod.steps && (
+          <ol className="mt-4 space-y-3">
+            {mod.steps.map((step, index) => (
+              <li key={step.title} className="rounded-xl border border-gray-border bg-black/30 p-4">
+                <div className="flex gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-black">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-medium">{step.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-gray-light">{step.detail}</p>
+                    {step.command && <CommandBlock command={step.command} />}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <p className="mt-3 text-sm text-gray-light">
           Morgan talks you through each step as you go — you are not doing this alone.
         </p>
       </section>
