@@ -39,13 +39,17 @@ So there are two possible Stage 1s, and this run has to tell us which one is wor
 
 Module 2 runs the probe that decides between them. Do not promise 1b before the probe.
 
-### The stages
+### The stages, and what each is worth
 
-**Stage 1 — own the code (≈80 min).** He keeps using the builder exactly as now. He gains a repo he owns, a harness he can drive, and a verified answer to "will this code survive without the builder?"
+**Stage 1 — Own Your Stack, USD$79 + tax (≈80 min).** He keeps using the builder exactly as now. He gains a repo he owns, a harness he can drive, and a verified answer to "will this code survive without the builder?"
 
-**Stage 2 — make it live (≈70 min, or start here).** Merge the prepared work onto a `main` he controls, deploy it, move the domain and the data, and stop depending on the builder.
+**Stage 2 — Control Your Stack, USD$99 + tax (≈70 min, or start here).** Merge the prepared work onto a `main` he controls, deploy it, move the domain and the data, and stop depending on the builder.
+
+Each is its own purchase, each split 50/50 with the distributor. Decided 2026-12-10.
 
 **Why this order:** ownership first, cutover only when he is ready. The builder keeps serving his customers throughout Stage 1; nothing about his day breaks.
+
+**The friction is the bridge, and it must be disclosed.** Stage 1's limit — the builder still runs the app, so the harness's changes sit on branches — is the honest reason to buy Stage 2. Say it at the point of sale, show it at the Stage 1 exit, and name Control Your Stack there. Friction that drives the next step is a product ladder; friction the buyer discovers after paying is a broken promise.
 
 ---
 
@@ -109,7 +113,7 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 - **Checkpoint:** the guide names at least one of **his** off-limits paths, and states that the harness works on branches until Stage 2.
 - **Failure mode:** a guide that would apply to any repo. That is not done.
 
-**Stage 1 exit:** he owns a true copy, drives his own harness on branches, and knows whether the code can survive without the builder. **A complete outcome — but not yet a live change.** Do not oversell it.
+**Stage 1 exit:** he owns a true copy, drives his own harness on branches, and knows whether the code can survive without the builder. **A complete outcome — but not yet a live change.** End by showing the limit plainly — the change is on a branch, the live app hasn't moved — and naming Control Your Stack ($99). Do not oversell Stage 1; the limit is the reason the next step exists.
 
 ---
 
@@ -157,8 +161,8 @@ Provenance on every answer: `voice` or `text`. An answer with no provenance is a
 
 Calibrated as one experienced operator giving candid feedback, not a testimonial:
 
-1. Would you pay $79 for **Stage 1** knowing your app doesn't change yet? If not, would a working second URL (Stage 1b) change that?
-2. Would you pay $79 for **both stages**? What would make it not worth it?
+1. Would you pay **$79** for Own Your Stack knowing your app doesn't change yet? If not, would a working second URL (Stage 1b) change that?
+2. Would you pay **$99** for Control Your Stack after Stage 1? What would make it not worth it?
 3. What almost made you quit, and at which module?
 4. What should be removed — which part was filler?
 5. Who else do you know on a builder who is stuck the same way?
@@ -206,6 +210,6 @@ One question, answerable in a line. No link on the first contact.
 
 ## 11. Open business questions
 
-1. **Stage 1a or 1b?** If ownership alone doesn't sell (H5), Stage 1 must include a self-deploy. That depends on the probe, and on whether a second URL is worth the extra voice minutes.
-2. **Is Stage 2 included in the $79, or a separate later purchase?** Including it makes the promise cleaner and costs more minutes; separating it makes Stage 1 the product and Stage 2 the start of the ongoing relationship.
+1. **Stage 1a or 1b?** If ownership alone doesn't sell (H5), the $79 promise must include a working second URL. That depends on the probe, and on whether the extra deploy is worth the voice minutes.
+2. **If 1b, is the self-deploy inside the $79 or a third rung?** Inside thins the margin; a third rung makes the ladder $79 → $X → $99.
 3. **What happens if the code does not run outside the builder?** Stage 2 becomes a rebuild. That is a different product (and a different price) and the promise must say so before anyone pays.

@@ -22,7 +22,16 @@ Five modules in all. The order is deliberate: ownership first, cutover only when
 
 **Who it is for:** a founder with customers, a domain or contracts on a builder (Emergent, Lovable, Base44, Bolt) who has hit the ceiling — one-way exports, credits, no PR review, locked secrets, no data portability.
 
-**Commercial shape:** USD$79 + tax, **one-off**, **50/50 revenue share** between GBTA and the distributor, computed on the **ex-tax** amount. Not a subscription. An ongoing-relationship ecosystem is a later, separate product and is out of scope here.
+**Commercial shape:** two one-off purchases, each in USD + tax, each split **50/50** between GBTA and the distributor on the ex-tax amount:
+
+| Product | Stage | Price | What it buys |
+|---|---|---|---|
+| **Own Your Stack** | 1 | **USD$79 + tax** | The repo and the harness; the builder keeps running the app |
+| **Control Your Stack** | 2 | **USD$99 + tax** | The deploy, secrets, data and domain; leave the builder |
+
+Not a subscription. An ongoing-relationship ecosystem is a later, separate product and is out of scope here.
+
+**The ladder is deliberate and must be honest.** Stage 1's limit — the builder still serves the app, so the harness's changes sit on branches — is the reason to buy Stage 2. Disclose it at the point of sale, show it at the Stage 1 exit, and name Control Your Stack there. Friction that drives the next step is a product ladder; friction the buyer discovers after paying is a broken promise.
 
 ---
 
@@ -155,8 +164,9 @@ Also confirmed against the installed package types: `avatarUrl`, `coachName`, `t
 
 ```
 id, distributor_id, email, student_user_id,
+product: own | control,                                     -- one row per purchase
 status: invited | paid | active | completed | refunded | revoked,
-price_cents, currency, tax_basis, distributor_share_bps,   -- snapshot at grant
+price_cents, currency, tax_basis, distributor_share_cents,  -- snapshot at grant
 voice_minutes_allowance,
 stripe_session_id, stripe_payment_intent_id,
 invited_at, granted_at, refunded_at
@@ -204,23 +214,25 @@ Mirrors Kira's `app/distributor/(panel)/`:
 2. PreLabz invites a founder (Adrian) → `course_entitlements` row `invited` + Checkout link.
 3. Adrian pays $79 → Stripe splits automatically (§8.6) → `checkout.session.completed` webhook activates the entitlement.
 4. Adrian receives access, signs in, lands in `/own-your-stack` with their allowance.
-5. **The operator never touches Adrian.**
+5. Later, from the locked Stage 2 surface, he buys Control Your Stack ($99); the same distributor's account receives the transfer and the entitlement activates.
+6. **The operator never touches Adrian.**
 
 ### 8.5 The price set — one source
 
 `src/lib/own-your-stack/pricing.ts` is the only place a number exists:
 
 ```
-OYS_PLAN = {
-  retailCents: 7900,
-  currency: 'USD',                 // buyer-facing and charge currency
-  taxBasis: 'excl',                // buyer pays $79 + tax (see §8.6.1)
-  distributorShareCents: 3950,     // FIXED, on the ex-tax amount — never a % of the total
-  voiceAllowanceMinutes: 180,
+OYS_PLANS = {
+  own:     { retailCents: 7900, distributorShareCents: 3950, voiceAllowanceMinutes: 90 },
+  control: { retailCents: 9900, distributorShareCents: 4950, voiceAllowanceMinutes: 90 },
+  currency: 'USD',
+  taxBasis: 'excl',                // buyer pays the price + tax (see §8.6.1)
 }
 ```
 
-Every surface derives from it: the retailer page, the distributor portal, the Checkout Session, the entitlement snapshot. **No literal "$79" anywhere.** Every displayed price shows its tax qualifier (`PRODUCT_STANDARDS` §9), derived from the currency record, never typed.
+Every surface derives from it: the retailer page, the distributor portal, the Checkout Session, the entitlement snapshot. **No literal "$79" or "$99" anywhere.** Every displayed price shows its tax qualifier (`PRODUCT_STANDARDS` §9), derived from the currency record, never typed.
+
+Each purchase is its own Checkout Session and its own `course_entitlements` row. A founder who owns Stage 1 buys Control Your Stack later from the locked Stage 2 surface; the upgrade routes through the **same distributor**, so the split and Rule 15 hold.
 
 ### 8.6 The money — Stripe Connect, automatic at payment
 
@@ -233,11 +245,11 @@ Every surface derives from it: the retailer page, the distributor portal, the Ch
 stripe.checkout.sessions.create(
   {
     mode: 'payment',
-    line_items: [{ price_data: { currency, product_data, unit_amount: retailCents }, quantity: 1 }],
-    payment_intent_data: { application_fee_amount: distributorShareCents },
+    line_items: [{ price_data: { currency, product_data, unit_amount: plan.retailCents }, quantity: 1 }],
+    payment_intent_data: { application_fee_amount: plan.distributorShareCents },
     automatic_tax: { enabled: true },
     customer_update: { address: 'auto' },
-    metadata: { distributor_id, entitlement_id },
+    metadata: { distributor_id, entitlement_id, plan },   // plan = 'own' | 'control'
   },
   { stripeAccount: distributor.stripe_account_id },   // the charge is ON PreLabz
 )
@@ -300,7 +312,7 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 - **One-off, not recurring.** $79 retail, 50/50. No subscription, no billing spine in the app.
 - **Distributor-led from day one.** PreLabz owns the founder relationship and the storefront conversation; CAS runs the platform and sets the price. This is Rule 15's shape — the distributor already acts for the founders and holds the relationship.
 - **The ecosystem is later.** Any ongoing-relationship product is a separate build, seeded by this course's dataset. Do not build it now (`THIN_MVP_RUBRIC`: full experience, zero scale infrastructure).
-- **Cost envelope.** Voice runs on our ElevenLabs key (~7.7c/min, billed on connected time). At ~$37.80/seat net of Stripe fees (tax is pass-through, not revenue), a 150–180 minute allowance holds ~50–60% contribution. The allowance is a hard cap (warn 80%, block 100%, R14).
+- **Cost envelope.** Voice runs on our ElevenLabs key (~7.7c/min, billed on connected time). With the fixed application fee, CAS receives $39.50 (Own) and $49.50 (Control) on the ex-tax amount, before Connect fees and FX; PreLabz bears the processing fee as merchant. A ~90-minute allowance per purchase costs ~$7 in voice plus ~$2.5 in inference, so each stage holds ~60%+ contribution; a founder who buys both produces ~$89 to CAS against ~$13 of voice. The allowance is a hard cap per purchase (warn 80%, block 100%, R14).
 - **Price display.** From the currency record, with its tax qualifier. Never a literal.
 
 ---
@@ -350,6 +362,8 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 - The exported code is **probed for running outside the builder**, and the outcome (runs / runs with dependencies / does not run) is recorded — this decides whether Stage 2 is a migration or a rebuild.
 - A founder with no active entitlement cannot reach `/own-your-stack/progress`.
 - A refund reverses both halves and revokes access.
+- Stage 2 content is locked until a Control Your Stack entitlement exists, and the lock states its price and the reason.
+- A founder who owns Stage 1 can buy Stage 2 from the locked surface, and the entitlement and the split route to the same distributor.
 - Tax is computed on PreLabz's account and never appears in the platform's application fee.
 - Every rendered price matches the tax-suffix pattern exactly once and comes from `pricing.ts`.
 - `npm run typecheck` and `npm run build` pass; RLS verified on all seven tables.
@@ -363,7 +377,7 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 2. Tax display — "$79 + tax" (B2B) vs "$79 incl tax" (consumer-compliant in EU/UK/AU). Under a fixed fee, inclusive pricing in a high-VAT country falls on PreLabz. Counsel before the first paid seat.
 3. FX — USD charge; each party accepts its own conversion cost (agreed 2026-12-10).
 4. Fee parity — a fixed 3950c gives CAS ~$39.50 against PreLabz's ~$37.82 after processing. Adjust to 50% of after-fee if parity is wanted.
-5. Stage 2 pricing — included in the $79, or a separate later purchase? The two-stage shape makes Stage 1 a complete outcome, which is a pricing question as well as a product one.
+5. Stage 2 routing — always through the same distributor (recommended; keeps Rule 15), or sold direct at some point?
 6. Stage 1a vs 1b — if ownership alone does not sell, Stage 1 must include a working self-deploy on a second URL. The probe decides whether that is possible.
 7. If the exported code does not run outside the builder, Stage 2 is a rebuild — a different product and a different price. The promise must say so before anyone pays.
 5. Dedicated agent now, or fall back to the coach agent for beta?
