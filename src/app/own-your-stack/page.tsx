@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { CourseSessionBadge } from '@/components/own-your-stack/CourseSessionBadge'
 import { OwnYourStackVoice } from '@/components/own-your-stack/OwnYourStackVoice'
 import { OYS_PLANS, formatPlanPrice } from '@/lib/own-your-stack/pricing'
 
@@ -143,6 +144,7 @@ export default function OwnYourStackPage() {
             </Button>
           </div>
           <p className="mt-6 text-sm text-gray-light">Sold through your advisor. No subscription.</p>
+          <CourseSessionBadge />
         </div>
       </section>
 
