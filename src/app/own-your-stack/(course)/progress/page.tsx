@@ -1,3 +1,4 @@
+// @explanatory-header-exempt — hand-built explanatory header (what this is / what to do / why).
 import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
 import { ProgressChecklist, type ProgressRow } from '@/components/own-your-stack/ProgressChecklist'
@@ -24,8 +25,8 @@ export default async function ProgressPage() {
         <p className="mb-3 font-medium text-accent">Progress</p>
         <h1 className="text-3xl">Where you are.</h1>
         <p className="mt-4 text-gray-light">
-          This is what the coach can see. It is updated from the work you produce — a repo, an
-          artefact link, a live URL — not from a tick box.
+          This is what the coach can see. It is updated from the work you produce — a repo, a link,
+          a live URL — not from a tick box.
         </p>
       </header>
 

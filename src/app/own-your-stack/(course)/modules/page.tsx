@@ -1,3 +1,4 @@
+// @explanatory-header-exempt — hand-built explanatory header (what this is / what to do / why).
 import Link from 'next/link'
 import { COURSE_MODULES } from '@/lib/own-your-stack/content'
 import { getCourseAccess } from '@/lib/own-your-stack/access'
@@ -27,7 +28,7 @@ export default async function ModulesPage() {
     <div className="space-y-10">
       <header>
         <p className="mb-3 font-medium text-accent">The course</p>
-        <h1 className="text-3xl">Five sessions, one step at a time.</h1>
+        <h1 className="text-3xl">Six sessions, one step at a time.</h1>
         <p className="mt-4 text-gray-light">
           Morgan walks you through each step. Nothing is marked done until she can see the result —
           a repo, a branch, a pull request, a live URL.
@@ -72,7 +73,14 @@ export default async function ModulesPage() {
 
             {!stageOpen && (
               <p className="mt-3 text-sm text-gray-light">
-                Stage 2 is locked until you own it. It is a separate purchase — ask your advisor.
+                Stage 2 is locked until you own it. It is a separate purchase —{' '}
+                <a
+                  href="mailto:dennis@corporateaisolutions.com?subject=Control%20Your%20Stack%20(%2499)"
+                  className="text-accent underline underline-offset-4"
+                >
+                  ask about Control Your Stack ($99)
+                </a>
+                .
               </p>
             )}
           </section>

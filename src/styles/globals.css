@@ -242,3 +242,10 @@
     animation-delay: 0.4s;
   }
 }
+
+/* Own Your Stack: the shared widget renders a fixed 360px panel. Fit it to the phone so the
+   course column cannot be forced wider than the viewport (naive-tester finding, 2026-12-10). */
+.oys-voice .convai-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+}

@@ -27,7 +27,7 @@ export function OwnYourStackVoice() {
     : undefined
 
   return (
-    <div>
+    <div className="oys-voice min-w-0">
       <VoiceWidget
         agentId={OWN_YOUR_STACK_AGENT_ID}
         mode="clarifier"
