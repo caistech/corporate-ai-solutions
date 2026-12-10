@@ -68,9 +68,9 @@ Each is its own purchase, each split 50/50 with the distributor. Decided 2026-12
 
 ## 2. How the run works
 
-- **Format:** five sessions, 20–35 minutes each, by voice or typed. Typed is a first-class path — if a session is typed, note it.
+- **Format:** six sessions, 20–35 minutes each, by voice or typed. Typed is a first-class path — if a session is typed, note it.
 - **Who:** the operator (or a coach agent) asks; Adrian produces the artefact live and pastes/opens it.
-- **Time budget:** Stage 1 is ~90 minutes, Stage 2 ~70, plus a 15-minute debrief — 175 in all. This is the **measurement target**; the product's cap sits higher (150 per stage) so one stuck step does not end the session.
+- **Time budget:** Stage 1 is ~110 minutes, Stage 2 ~70, plus a 15-minute debrief — 195 in all. This is the **measurement target**; the product's cap sits higher (150 per stage) so one stuck step does not end the session.
 - **Stopping is allowed.** A founder who completes Stage 1 and stops has a true copy and a working harness. Record where he stopped.
 - **The written record:** one shared document per founder. Each module adds its artefact link and the answers. Adrian keeps it.
 - **No links on the first contact; one question he can answer in a line.**
@@ -101,9 +101,13 @@ Adrian's first run proved the audience: a founder on a builder may never have us
 - **CI** — an automatic check that your code installs and builds.
 - **DNS** — the phone book that points your domain at a server.
 
+**The scaffold checklist.** In the app, session 1's six pieces are a checklist: each row ticked **The builder** or **Me**. The six answers persist, and the coach reads them with `get_scaffold_inventory` in this and every later session — so a founder never repeats them.
+
+**The text path answers.** Typing to Morgan in the course gets a real reply from the same prompt and tools — not a queue. If voice cannot connect, the text thread *is* the session.
+
 **At a merge conflict, stop them.** If the user says they are about to click "accept current change" on every file, stop: explain that it keeps one side and throws the other away, and look at each file together. That is the exact failure from the first run.
 
-**Internal time and cap — never shown to the founder.** Hand-holding a true newbie takes longer than the module estimate: target ~90–120 minutes for Stage 1 and set the **cap at 150** so one stuck step does not eat the allowance. But a duration is a cost measure, not a promise: **never tell the founder how long it takes.** No clock, no "about 90 minutes", no minute counter on any founder-facing surface. The session ends when the step is done; near the cap the coach gives a spoken wrap-up and the session resumes later. The landing page says "step by step", never a number.
+**Internal time and cap — never shown to the founder.** Hand-holding a true newbie takes longer than the module estimate: target ~110–130 minutes for Stage 1 and set the **cap at 150** so one stuck step does not eat the allowance. But a duration is a cost measure, not a promise: **never tell the founder how long it takes.** No clock, no "about 90 minutes", no minute counter on any founder-facing surface. The session ends when the step is done; near the cap the coach gives a spoken wrap-up and the session resumes later. The landing page says "step by step", never a number.
 
 ---
 
@@ -126,9 +130,17 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 
 ---
 
-## 4. Stage 1 — own the code (90 minutes, 150 cap)
+## 4. Stage 1 — own the code (110 minutes, 150 cap)
 
-### Module 1 — Connect the repo, and make `main` green (30 min)
+### Module 1 — Inventory the scaffold (20 min)
+
+- **Goal:** name the pieces the builder supplied, and which of them he would lose by leaving.
+- **Coach asks:** go down the six — sign-in, database, file storage, environment variables, deploy, domain — and for each, who set it up.
+- **Artefact:** the six-row checklist in the app, each ticked **The builder** or **Me**.
+- **Checkpoint:** all six answered; the coach reads them back via `get_scaffold_inventory` and confirms that the ones the builder owns are the Stage 2 work.
+- **Failure mode:** treating it as a form to rush. The rows the founder does not recognise are the ones that turn Stage 2 into a rebuild.
+
+### Module 2 — Connect the repo, and make `main` green (30 min)
 
 - **Goal:** a true copy in a repo he owns, **with a `main` that installs and builds**, before the harness touches anything.
 - **Coach asks:** does the builder connect to GitHub; has he changed anything in the repo yet; what does the builder do to a repo change; is `main` currently green.
@@ -137,7 +149,7 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 - **Conflict literacy — teach before the first local branch:** what *current* and *incoming* mean in a merge, and the rule: **never accept-all; resolve one file at a time; if unsure, stop and ask.** Accepting every conflict silently discards one side.
 - **Failure mode:** a one-way push from the builder (expected — it sets the branch rule), or a `main` that fails to install. Both are findings, not obstacles. Watch for "accept current change" as the default move; it is the tell that this module is not done.
 
-### Module 2 — Stand up the harness, and probe (35 min)
+### Module 3 — Stand up the harness, and probe (35 min)
 
 - **Goal:** a coding agent on his machine, pointed at his repo, that can read and change it — **and a verified answer to whether the code runs outside the builder.**
 - **Coach asks:** operating system; whether he has a model key; what he wants it to help with.
@@ -149,7 +161,7 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
   - **does not run** → **Stage 2 is a rebuild, not a migration.** This changes the product's promise and must be reported, not worked around.
 - **Failure mode:** install and key setup — the most likely stall for a non-technical founder. Count the minutes and the exact step.
 
-### Module 3 — Make it safe (25 min)
+### Module 4 — Make it safe (25 min)
 
 - **Goal:** the assistant has a repo guide, guardrails, and a rule that it **never writes `main`** (because the builder owns it until cutover).
 - **Coach asks:** what he is afraid the assistant will break; which files are off-limits.
@@ -163,7 +175,7 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 
 ## 5. Stage 2 — make it live (70 minutes, or start here)
 
-### Module 4 — Work the loop (35 min)
+### Module 5 — Work the loop (35 min)
 
 - **Goal:** he can take an idea to merged code on a `main` he controls.
 - **Coach asks:** one small real change; which prepared branch to bring across.
@@ -171,7 +183,7 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 - **Checkpoint:** the change is in his `main` and he can explain each step.
 - **Failure mode:** a change the assistant made that he cannot explain — the builder dependency again, one layer down.
 
-### Module 5 — Own the runtime (35 min)
+### Module 6 — Own the runtime (35 min)
 
 - **Goal:** it deploys from his repo, on his account, with his secrets, and he can roll back.
 - **Coach asks:** where it runs now; what env vars exist; where the domain is registered.
