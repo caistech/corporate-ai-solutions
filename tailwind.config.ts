@@ -5,6 +5,10 @@ const config: Config = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    // Without this glob the shared AuthForm renders unstyled (Tailwind's content scan does not
+    // look inside node_modules by default): white input text on the browser's white inputs.
+    // Kira carries the same line for the same reason.
+    './node_modules/@caistech/corporate-components/dist/**/*.{js,mjs}',
   ],
   theme: {
     extend: {
