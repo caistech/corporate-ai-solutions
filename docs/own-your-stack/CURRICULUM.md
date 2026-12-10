@@ -24,6 +24,19 @@ The rubric's rule: prove the experience before building the infrastructure. A fi
 
 ---
 
+## 0.1 First-run findings — Adrian, Emergent, 2026-12-10
+
+The first concierge run produced the correction this document exists for. Put simply: **the first blocker was not the concept or the builder. It was a merge.**
+
+- Adrian, on Emergent, saved a branch and tried to merge it into `main`. He hit **three conflicts** (two backend, one frontend) and, unsure, clicked **"accept current change" for all three**. In a merge, *current* is the side already on the receiving branch, so accepting it for every file keeps one side and silently discards the other. He may have lost work in those files.
+- The merge then failed at **"Install dependencies — exit code 1"**. Exit code 1 is the result, not the cause; the cause is the `npm ERR!` line above it, most likely `npm ci` against a lockfile that no longer matches.
+- **What changed as a result:** Module 1 now *makes `main` green* before anything else, teaches conflict literacy, and the probe runs `npm ci` and the build — not just `npm run dev`.
+- **Allowance implication:** Module 1 growing from 20 to 30 minutes puts Stage 1 at ~90 minutes, which is the whole 90-minute allowance with no room for retries. Raise the per-stage allowance to **120 minutes** (voice cost ~$9–10 per stage, contribution still ~68%); do not leave the course one bad session away from its cap.
+
+Two hypotheses moved: **H1** (the builder does not pull from the repo) is confirmed as the working assumption, and the *install* stall is shown to arrive **before** the course begins, not in Module 5.
+
+---
+
 ## 1. Design assumption: the builder does not pull from the repo
 
 **Assume, by default, that the coding platform only writes *out* to GitHub — it does not read the repo back in.** Emergent certainly behaves this way; verify per builder, but design for no-pull.
@@ -85,13 +98,14 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 
 ## 4. Stage 1 — own the code (80 minutes)
 
-### Module 1 — Connect the repo (20 min)
+### Module 1 — Connect the repo, and make `main` green (30 min)
 
-- **Goal:** a true copy of the source in a GitHub repo Adrian owns, with the builder still running.
-- **Coach asks:** does the builder connect to GitHub; has he changed anything in the repo yet; what happens to his app when he does.
-- **Artefact:** a repo he owns, connected to the builder (or an export pushed to it).
-- **Checkpoint:** open the repo — the source is there, not just a build artifact. Record the **sync direction** and the answer to "what does the builder do to a repo change?"
-- **Failure mode:** a one-way push, which is expected. Not a failure — it sets the branch rule.
+- **Goal:** a true copy in a repo he owns, **with a `main` that installs and builds**, before the harness touches anything.
+- **Coach asks:** does the builder connect to GitHub; has he changed anything in the repo yet; what does the builder do to a repo change; is `main` currently green.
+- **Artefact:** a repo he owns, connected to the builder (or an export pushed to it), and a clean checkout that installs and builds.
+- **Checkpoint:** open the repo — the source is there, not just a build artifact. Then, on a clean clone, run the install **and** the build. Record the result. **A repo that does not install is not connected; it is the work.**
+- **Conflict literacy — teach before the first local branch:** what *current* and *incoming* mean in a merge, and the rule: **never accept-all; resolve one file at a time; if unsure, stop and ask.** Accepting every conflict silently discards one side.
+- **Failure mode:** a one-way push from the builder (expected — it sets the branch rule), or a `main` that fails to install. Both are findings, not obstacles. Watch for "accept current change" as the default move; it is the tell that this module is not done.
 
 ### Module 2 — Stand up the harness, and probe (35 min)
 
@@ -99,7 +113,7 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 - **Coach asks:** operating system; whether he has a model key; what he wants it to help with.
 - **Artefact:** the harness installed; one change made **on a branch**, never `main`.
 - **Checkpoint A:** the harness answers a question about **his own** repo. An answer about another repo fails.
-- **Checkpoint B — the probe:** clone the repo on his machine, install, build, and run it locally. Record one of three outcomes:
+- **Checkpoint B — the probe:** clone the repo on his machine, run `npm ci`, the build, and the dev server — **not just the dev server**. Record one of three outcomes:
   - **runs** → Stage 1b is possible (a second URL), and Stage 2 is a migration;
   - **runs with missing env / external services** → note exactly what it depends on; Stage 2 is a migration with a services checklist;
   - **does not run** → **Stage 2 is a rebuild, not a migration.** This changes the product's promise and must be reported, not worked around.
@@ -181,6 +195,7 @@ Written before the run, so the run can prove them wrong:
 - **H4.** Deploy and secrets are the second stall.
 - **H5.** Ownership alone (Stage 1a) is worth $79. If it is not, Stage 1 must include a working second URL (1b) to be sellable.
 - **H6.** Most founders stop after Stage 1. If so, Stage 1 is the product and Stage 2 is the upsell or the later ecosystem.
+- **H7.** Founders do not know how to resolve a merge. "Accept current change" for every conflict is the default move, and it silently discards one side. Teach conflict literacy in Module 1, before the first local branch. *(Confirmed in the first run, 2026-12-10.)*
 
 If H5 fails, the course is not sellable as specified — a repo the founder cannot deploy from is insurance, not a product. That is worth knowing before the build.
 
