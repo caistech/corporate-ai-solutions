@@ -1,9 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
-import { moduleBySlug } from '@/lib/own-your-stack/content'
+import { COURSE_MODULES, moduleBySlug } from '@/lib/own-your-stack/content'
 
 /**
  * Record the artefact the founder produced. This is not a checkpoint pass — the coach verifies
@@ -121,4 +122,9 @@ export async function saveScaffoldInventory(formData: FormData): Promise<void> {
 
   revalidatePath(`/own-your-stack/modules/${slug}`)
   revalidatePath('/own-your-stack/progress')
+
+  // All six are in and the checkpoint has passed — move her on rather than leaving her on a page
+  // she has finished.
+  const next = COURSE_MODULES.find((m) => m.n === mod.n + 1)
+  redirect(next ? `/own-your-stack/modules/${next.slug}` : '/own-your-stack/progress')
 }

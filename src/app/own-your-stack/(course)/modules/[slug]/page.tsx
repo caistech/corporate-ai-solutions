@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
-import { moduleBySlug } from '@/lib/own-your-stack/content'
+import { COURSE_MODULES, moduleBySlug } from '@/lib/own-your-stack/content'
 import { SubmitButton } from '@/components/own-your-stack/SubmitButton'
 import { ScaffoldInventoryForm } from '@/components/own-your-stack/ScaffoldInventoryForm'
 import { saveArtefact } from './actions'
@@ -57,6 +57,7 @@ export default async function ModulePage({ params }: { params: { slug: string } 
 
   const isNote = mod.artefactKind === 'note'
   const isChecklist = mod.artefactKind === 'checklist'
+  const nextMod = COURSE_MODULES.find((m) => m.n === mod.n + 1)
 
   let scaffoldAnswers: Record<string, string> = {}
   if (isChecklist && mod.checklist && access.studentId) {
@@ -177,10 +178,18 @@ export default async function ModulePage({ params }: { params: { slug: string } 
         </section>
       )}
 
-      <p>
-        <Link href="/own-your-stack/modules" className="text-sm text-accent underline underline-offset-4">
+      <p className="flex flex-wrap gap-5 text-sm">
+        <Link href="/own-your-stack/modules" className="text-accent underline underline-offset-4">
           Back to the modules
         </Link>
+        {nextMod && (
+          <Link
+            href={`/own-your-stack/modules/${nextMod.slug}`}
+            className="text-accent underline underline-offset-4"
+          >
+            Next: {nextMod.name} →
+          </Link>
+        )}
       </p>
     </article>
   )
