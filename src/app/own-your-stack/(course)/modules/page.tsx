@@ -50,8 +50,7 @@ export default async function ModulesPage() {
                 return (
                   <Link
                     key={m.slug}
-                    href={stageOpen ? `/own-your-stack/modules/${m.slug}` : '#'}
-                    aria-disabled={!stageOpen}
+                    href={`/own-your-stack/modules/${m.slug}`}
                     className={`flex items-start justify-between gap-4 rounded-xl border p-5 transition-colors ${
                       stageOpen
                         ? 'border-gray-border bg-gray-dark hover:border-accent'
@@ -60,7 +59,7 @@ export default async function ModulesPage() {
                   >
                     <div className="min-w-0">
                       <p className="text-xs uppercase tracking-widest text-gray-light">
-                        {done ? 'Passed' : `Session ${m.n}`}
+                        {done ? 'Passed' : stageOpen ? `Session ${m.n}` : 'Locked'}
                       </p>
                       <p className="mt-1 font-medium">{m.name}</p>
                       <p className="mt-1 text-sm text-gray-light">{m.goal}</p>

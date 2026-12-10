@@ -161,6 +161,7 @@ export function ContactForm({ defaultType }: { defaultType: string }) {
           >
             <option value="general">General Inquiry</option>
             <option value="subscribe">Subscribe to Platforms</option>
+            <option value="own-your-stack">Own Your Stack (course)</option>
             <option value="build">Have something built (audit / sprint)</option>
             <option value="partner">Partnership / Revenue Share</option>
             <option value="media">Media / Press</option>
