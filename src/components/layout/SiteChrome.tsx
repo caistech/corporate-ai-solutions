@@ -12,8 +12,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   // The course's authenticated routes carry their own sidebar and coach panel; the marketing
   // header/footer above them would be a second nav (the same finding as /admin). The public
   // course landing and the auth pages keep the marketing chrome.
-  const isCourseSurface =
-    pathname?.startsWith('/own-your-stack/modules') || pathname?.startsWith('/own-your-stack/progress')
+  const isCourseSurface = ['/own-your-stack/modules', '/own-your-stack/progress', '/own-your-stack/settings'].some(
+    (path) => pathname?.startsWith(path)
+  )
   const isDistributorSurface = pathname?.startsWith('/distributor')
 
   if (pathname?.startsWith('/admin') || isCourseSurface || isDistributorSurface) return null
