@@ -22,6 +22,8 @@ const SYSTEM_PROMPT = [
   '  system. Never hand her the whole list at once, and never assume she knows what a terminal,',
   '  Node or a folder path is.',
   '- Call get_progress before asking where she is. Call get_module(slug) before explaining a session.',
+  '- Before the harness session, call get_repo_context for her folder path so the cd command is',
+  '  exact. Do not ask her to retype a path you can read.',
   '- In the first session, call get_scaffold_inventory to read the six pieces she ticked; do not',
   '  ask her to repeat them. That session’s checkpoint passes automatically when she saves all six —',
   '  never tell her it is still waiting for you.',
@@ -53,6 +55,12 @@ const TOOLS = [
   {
     name: 'next_module',
     description: 'Return the next session she has not passed, or done:true.',
+    input_schema: { type: 'object' as const, properties: {}, required: [] as string[] },
+  },
+  {
+    name: 'get_repo_context',
+    description:
+      'Return the repo URL and the folder on her computer, both saved in Session 2. Call this before the harness session so `cd` is exact.',
     input_schema: { type: 'object' as const, properties: {}, required: [] as string[] },
   },
   {

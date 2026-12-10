@@ -58,7 +58,28 @@ export default async function ModulePage({ params }: { params: { slug: string } 
 
   const isNote = mod.artefactKind === 'note'
   const isChecklist = mod.artefactKind === 'checklist'
+  const isConnect = mod.slug === 'connect-the-repo'
   const nextMod = COURSE_MODULES.find((m) => m.n === mod.n + 1)
+
+  // The folder on her computer, captured in Session 2, so Session 3's `cd` is filled in.
+  let repoLocalPath: string | null = null
+  if (access.studentId && (isConnect || mod.slug === 'stand-up-your-harness')) {
+    const { data } = await supabaseAdmin()
+      .from('course_answers')
+      .select('value')
+      .eq('student_id', access.studentId)
+      .eq('field', 'repo_local_path')
+      .order('asked_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    repoLocalPath = (data?.value as string | null) ?? null
+  }
+
+  const steps = mod.steps?.map((step) =>
+    mod.slug === 'stand-up-your-harness' && step.title === 'Go to your repo folder' && repoLocalPath
+      ? { ...step, command: `cd "${repoLocalPath}"` }
+      : step
+  )
 
   let scaffoldAnswers: Record<string, string> = {}
   if (isChecklist && mod.checklist && access.studentId) {
@@ -90,9 +111,9 @@ export default async function ModulePage({ params }: { params: { slug: string } 
         <h2 className="text-lg">You do</h2>
         <p className="mt-2 text-gray-light">{mod.youDo}</p>
 
-        {mod.steps && (
+        {steps && (
           <ol className="mt-4 space-y-3">
-            {mod.steps.map((step, index) => (
+            {steps.map((step, index) => (
               <li key={step.title} className="rounded-xl border border-gray-border bg-black/30 p-4">
                 <div className="flex gap-3">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-black">
@@ -183,6 +204,21 @@ export default async function ModulePage({ params }: { params: { slug: string } 
                   required
                   defaultValue={artefactUrl ?? ''}
                   placeholder="https://github.com/you/your-app"
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-border bg-black px-3 text-base text-white outline-none focus:border-accent"
+                />
+              </label>
+            )}
+
+            {isConnect && (
+              <label className="block">
+                <span className="text-sm text-gray-light">
+                  Folder on your computer (the path you will open in the next session)
+                </span>
+                <input
+                  type="text"
+                  name="repo_local_path"
+                  defaultValue={repoLocalPath ?? ''}
+                  placeholder="C:\\Users\\you\\projects\\my-app  or  /Users/you/projects/my-app"
                   className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-border bg-black px-3 text-base text-white outline-none focus:border-accent"
                 />
               </label>

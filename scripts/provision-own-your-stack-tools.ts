@@ -53,6 +53,13 @@ const TOOLS = [
     parameters: { type: 'object', properties: {}, required: [] },
   },
   {
+    name: 'get_repo_context',
+    description:
+      'Return the repo URL and the folder on her computer, both saved in Session 2. Call this ' +
+      'before the harness session so the cd command is exact.',
+    parameters: { type: 'object', properties: {}, required: [] },
+  },
+  {
     name: 'get_scaffold_inventory',
     description:
       'Return the six scaffold pieces (sign-in, database, file storage, environment variables, ' +

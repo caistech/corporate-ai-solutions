@@ -65,7 +65,7 @@ export const COURSE_MODULES: CourseModule[] = [
     goal:
       'A true copy of your source in a GitHub repo you own, with a main that installs and builds — before anything else touches it.',
     youDo:
-      'Open your builder GitHub connection. If it has one, connect it. If it does not, export the zip, unzip it, run git init (start tracking the folder), and push it (upload it) to a new repo you own.',
+      'Open your builder GitHub connection. If it has one, connect it. If it does not, export the zip, unzip it, run git init (start tracking the folder), and push it (upload it) to a new repo you own. Then save the folder on your computer where the code lives — the next session needs it.',
     why:
       'The code stops being hostage. It is a copy you can read, diff and hand to anyone, while your builder keeps running the app exactly as it does now.',
     proves:
@@ -105,7 +105,7 @@ export const COURSE_MODULES: CourseModule[] = [
       {
         title: 'Go to your repo folder',
         detail:
-          'Morgan gives you the exact path from the last session. Paste cd and the path, then press Enter.',
+          'Use the folder path you saved in Session 2 — the command below is filled in for you. If it is blank, go back to Session 2 and add the folder.',
         command: 'cd path/to/your-repo',
       },
       {

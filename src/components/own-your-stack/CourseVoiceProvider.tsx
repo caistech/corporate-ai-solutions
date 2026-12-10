@@ -65,6 +65,7 @@ export function CourseVoiceProvider() {
       get_module: (args: Record<string, unknown>) => callTool('get_module', args),
       next_module: () => callTool('next_module'),
       get_scaffold_inventory: () => callTool('get_scaffold_inventory'),
+      get_repo_context: () => callTool('get_repo_context'),
       record_answer: (args: Record<string, unknown>) => callTool('record_answer', args),
       pass_checkpoint: (args: Record<string, unknown>) => callTool('pass_checkpoint', args),
     }),
