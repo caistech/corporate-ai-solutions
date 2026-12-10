@@ -50,3 +50,65 @@ export async function saveArtefact(formData: FormData): Promise<void> {
   revalidatePath(`/own-your-stack/modules/${slug}`)
   revalidatePath('/own-your-stack/progress')
 }
+
+/**
+ * The scaffold inventory: six standard questions, each answered "the builder" or "me".
+ * Stored as six structured course_answers rows so the coach can read them in this session and
+ * every later one, plus a human-readable summary on the progress row.
+ */
+export async function saveScaffoldInventory(formData: FormData): Promise<void> {
+  const slug = String(formData.get('slug') ?? '')
+  const mod = moduleBySlug(slug)
+
+  if (!mod || mod.artefactKind !== 'checklist' || !mod.checklist) return
+
+  const access = await getCourseAccess()
+  if (!access.studentId) return
+
+  const answers = mod.checklist.map((q) => ({
+    field: q.field,
+    label: q.label,
+    value: String(formData.get(q.field) ?? ''),
+  }))
+
+  if (answers.some((a) => a.value !== 'builder' && a.value !== 'user')) return
+
+  const admin = supabaseAdmin()
+  const fields = answers.map((a) => a.field)
+
+  await admin.from('course_answers').delete().eq('student_id', access.studentId).in('field', fields)
+
+  const { error } = await admin.from('course_answers').insert(
+    answers.map((a) => ({
+      student_id: access.studentId,
+      field: a.field,
+      value: a.value,
+      provenance: 'text',
+    }))
+  )
+
+  if (error) {
+    console.error('[own-your-stack/scaffold] save failed:', error.message)
+    return
+  }
+
+  const summary = answers
+    .map((a) => `${a.label}: ${a.value === 'builder' ? 'the builder' : 'me'}`)
+    .join('\n')
+
+  await admin.from('course_progress').upsert(
+    {
+      student_id: access.studentId,
+      stage: mod.stage,
+      module_slug: slug,
+      artefact_url: null,
+      artefact_note: summary,
+      status: 'artefact_ready',
+      next_action: 'Morgan can see your six answers — ask her to check them.',
+    },
+    { onConflict: 'student_id,module_slug' }
+  )
+
+  revalidatePath(`/own-your-stack/modules/${slug}`)
+  revalidatePath('/own-your-stack/progress')
+}

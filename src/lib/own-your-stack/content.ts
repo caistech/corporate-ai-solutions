@@ -18,8 +18,10 @@ export interface CourseModule {
   proves: string
   /** What the coach says to verify the step, in plain words. */
   checkpoint: string
-  /** 'link' for sessions that produce a URL; 'note' for the inventory, whose artefact is written. */
-  artefactKind: 'link' | 'note'
+  /** link = a URL; note = a written artefact; checklist = the scaffold inventory's six answers. */
+  artefactKind: 'link' | 'note' | 'checklist'
+  /** For `checklist`: the standard questions and the answer field each one saves to. */
+  checklist?: { field: string; label: string }[]
 }
 
 export const COURSE_MODULES: CourseModule[] = [
@@ -28,11 +30,19 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'inventory-the-scaffold',
     stage: 1,
     name: 'What the platform was doing for you',
-    artefactKind: 'note',
+    artefactKind: 'checklist',
+    checklist: [
+      { field: 'scaffold_sign_in', label: 'Sign-in' },
+      { field: 'scaffold_database', label: 'Database' },
+      { field: 'scaffold_storage', label: 'File storage' },
+      { field: 'scaffold_env', label: 'Environment variables' },
+      { field: 'scaffold_deploy', label: 'Deploy' },
+      { field: 'scaffold_domain', label: 'Domain' },
+    ],
     goal:
       'Name the pieces the builder supplied — and which of them you would lose by leaving — before you touch anything.',
     youDo:
-      'Walk the list with Morgan: sign-in, database, file storage, environment variables, the deploy and the domain. For each one, say whether you set it up or the builder did.',
+      'Tick, for each of the six, whether the builder set it up or you did: sign-in, database, file storage, environment variables, deploy and domain. Morgan sees your answers and carries them into the next sessions.',
     why:
       'You cannot protect what you cannot name. The platform was doing this quietly; leaving without knowing it is how Stage 2 turns into a rebuild.',
     proves:

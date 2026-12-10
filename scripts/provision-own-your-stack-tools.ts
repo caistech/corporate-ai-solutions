@@ -53,6 +53,14 @@ const TOOLS = [
     parameters: { type: 'object', properties: {}, required: [] },
   },
   {
+    name: 'get_scaffold_inventory',
+    description:
+      'Return the six scaffold pieces (sign-in, database, file storage, environment variables, ' +
+      'deploy, domain) and who set each one up — the builder or the founder. Call this in the first ' +
+      'session, before discussing them, so she never has to repeat what she ticked.',
+    parameters: { type: 'object', properties: {}, required: [] },
+  },
+  {
     name: 'record_answer',
     description:
       'Persist one answer the student has given. Call once per answer. `field` is a short ' +

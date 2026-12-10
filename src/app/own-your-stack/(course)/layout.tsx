@@ -63,11 +63,13 @@ export default async function CourseLayout({ children }: { children: React.React
       </aside>
 
       <main className="min-w-0 flex-1">
-        <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[1fr_360px]">
-          <div className="min-w-0">{children}</div>
-          <aside className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+        {/* The Kira shape: Morgan sits at the top of the page, full-width, because talking to her
+            IS the session. A side panel reads as an accessory and is easy to miss. */}
+        <div className="p-4 sm:p-6">
+          <div className="mx-auto w-full max-w-3xl">
             <CourseVoiceProvider />
-          </aside>
+          </div>
+          <div className="mx-auto mt-8 w-full max-w-3xl min-w-0">{children}</div>
         </div>
       </main>
     </div>
