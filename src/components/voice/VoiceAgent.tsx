@@ -127,7 +127,11 @@ export function VoiceAgent() {
   // Suppress the marketing voice agent on the operator cockpit (/admin/*): that surface ships
   // the in-context Methodology clarifier (CockpitClarifier), and two competing voice buttons is
   // confusing. This is the global marketing agent; the clarifier is the cockpit's voice surface.
-  if (pathname?.startsWith('/admin')) return null
+  //
+  // Same reasoning on /own-your-stack: that course ships its own agent (CourseVoiceProvider) in
+  // Phase 1. Showing the CAS marketing agent there would be a different product's voice, and two
+  // widgets is the failure PRODUCT_STANDARDS §6 warns about.
+  if (pathname?.startsWith('/admin') || pathname?.startsWith('/own-your-stack')) return null
 
   return (
     <>
