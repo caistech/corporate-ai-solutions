@@ -33,9 +33,9 @@ export default function ContactPage({
 
   const productLine =
     product === 'own'
-      ? 'Stage 1 is USD $79 + tax: you own the code and your own coding harness while your builder keeps running your app. Tell us where you are and we will get you started.'
+      ? 'The current testing cohort is free. From the next cohort, Stage 1 is USD $79 + tax: you own the code and your own coding harness while your builder keeps running your app. Tell us where you are and we will get you started.'
       : product === 'control'
-        ? 'Stage 2 is USD $99 + tax: the cutover — deploy from your repo, move the domain and the data, and leave the builder. Tell us where you are and we will get you started.'
+        ? 'The current testing cohort is free. From the next cohort, Stage 2 is USD $99 + tax: the cutover — deploy from your repo, move the domain and the data, and leave the builder. Tell us where you are and we will get you started.'
         : null
 
   // Every one of these measured 327x24. The phone number in particular is what someone on a mobile
@@ -135,7 +135,9 @@ export default function ContactPage({
             </div>
 
             <div className="lg:col-span-2">
-              <ContactForm defaultType={type} />
+              <ContactForm
+                defaultType={product === 'own' || product === 'control' ? 'own-your-stack' : type}
+              />
             </div>
           </div>
         </div>

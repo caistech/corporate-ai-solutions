@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { VoiceWidget } from '@caistech/elevenlabs-convai/react'
 import { OWN_YOUR_STACK_AGENT_ID, hasOwnYourStackAgent } from '@/voice.config'
 
@@ -36,6 +37,27 @@ export function CourseVoiceProvider() {
   const [thread, setThread] = useState<ChatMessage[]>([GREETING])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
+  const pathname = usePathname()
+
+  // The thread survives a reload as well as navigation. Session-scoped, so it dies with the tab.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('oys-coach-thread')
+      if (!raw) return
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length > 0) setThread(parsed)
+    } catch {
+      // A private window or blocked storage simply means no resume.
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('oys-coach-thread', JSON.stringify(thread))
+    } catch {
+      // See above.
+    }
+  }, [thread])
 
   const clientTools = useMemo(
     () => ({
@@ -86,7 +108,9 @@ export function CourseVoiceProvider() {
     }
   }
 
-  if (!hasOwnYourStackAgent()) return null
+  // Settings is account configuration, not a session — Morgan would fill the whole phone screen
+  // for no purpose there.
+  if (!hasOwnYourStackAgent() || pathname?.startsWith('/own-your-stack/settings')) return null
 
   return (
     <div className="oys-voice min-w-0 overflow-hidden rounded-2xl border border-gray-border bg-gray-dark p-4">
@@ -116,7 +140,7 @@ export function CourseVoiceProvider() {
       <div className="mt-4 border-t border-gray-border pt-4">
         <p className="text-sm font-medium">Or type to Morgan</p>
 
-        <div className="mt-2 max-h-[280px] space-y-3 overflow-y-auto" aria-live="polite">
+        <div className="mt-2 max-h-[170px] space-y-3 overflow-y-auto sm:max-h-[280px]" aria-live="polite">
           {thread.map((message, index) => (
             <p
               key={index}

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { CourseSessionBadge } from '@/components/own-your-stack/CourseSessionBadge'
 import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
-import { updateNotifications } from './actions'
+import { NotificationsForm } from './NotificationsForm'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,18 +54,7 @@ export default async function SettingsPage() {
 
       <section>
         <h2 className="text-lg">Notifications</h2>
-        <form action={updateNotifications} className="mt-3 space-y-4">
-          <label className="flex min-h-[44px] items-center gap-3 text-sm text-gray-light">
-            <input type="checkbox" name="notify_email" defaultChecked={notify} className="h-5 w-5" />
-            Email me when a session is ready for a check.
-          </label>
-          <button
-            type="submit"
-            className="min-h-[44px] rounded-lg bg-accent px-4 text-sm font-bold text-black transition-colors hover:bg-white"
-          >
-            Save
-          </button>
-        </form>
+        <NotificationsForm initial={notify} />
       </section>
 
       <section>

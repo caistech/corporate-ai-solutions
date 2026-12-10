@@ -27,6 +27,8 @@ const SYSTEM_PROMPT = [
   '  the session page. evidence must say what you actually saw. Never pass it because she said so.',
   '- Never invent features, prices or timelines. Never promise a builder pulls from the repo.',
   '- Keep replies short: 2-4 sentences unless she asks for detail.',
+  '- Reply in plain text only — no markdown, no **, no *, no #, no bullet symbols. The chat window',
+  '  renders plain text, so markup shows up literally.',
 ].join('\n')
 
 const TOOLS = [

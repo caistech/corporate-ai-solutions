@@ -88,6 +88,9 @@ export default async function ModulePage({ params }: { params: { slug: string } 
       <section>
         <h2 className="text-lg">You do</h2>
         <p className="mt-2 text-gray-light">{mod.youDo}</p>
+        <p className="mt-2 text-sm text-gray-light">
+          Morgan talks you through each step as you go — you are not doing this alone.
+        </p>
       </section>
 
       <section>

@@ -2,6 +2,7 @@
 // matters (badge + H1 + the programme paragraph); a full <ExplanatoryHeader/> would duplicate it
 // and clash with the marketing theme. Same exemption as the home page.
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import {
   ArrowRight,
   Check,
@@ -103,13 +104,19 @@ export default function OwnYourStackPage() {
             can edit that code. Your builder keeps running your app. Stage 2 is yours when you are
             ready to leave.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button href="#talk" size="lg">
               Talk it through <ArrowRight size={20} />
             </Button>
             <Button href="#how" variant="secondary" size="lg">
               See exactly what you do
             </Button>
+            <Link
+              href="/own-your-stack/signin"
+              className="inline-flex min-h-[44px] items-center text-sm text-gray-light underline underline-offset-4 hover:text-accent"
+            >
+              Already have access? Sign in
+            </Link>
           </div>
           <p className="mt-6 text-sm text-gray-light">
             Sold through your advisor — a consultant who already works with founders like you. No
@@ -223,8 +230,8 @@ export default function OwnYourStackPage() {
           <h2>Two stages. Stop after the first.</h2>
           <p className="mt-4 max-w-3xl text-gray-light">
             Stage 1 is a complete outcome: you own the code and you can work on it. Stage 2 is the
-            cutover, and you buy it only when you want your changes live. The first cohort tests
-            free; the listed prices apply from the next cohort.
+            cutover, and you buy it only when you want your changes live. The current testing cohort
+            is free; the prices below are the list prices from the next cohort.
           </p>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -236,7 +243,7 @@ export default function OwnYourStackPage() {
                 </div>
                 <p className="text-right">
                   <span className="block text-2xl font-bold">{formatPlanPrice(own)}</span>
-                  <span className="text-xs text-gray-light">one-off</span>
+                  <span className="text-xs text-gray-light">from the next cohort</span>
                 </p>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-gray-light">{own.summary}</p>
@@ -266,7 +273,7 @@ export default function OwnYourStackPage() {
                 </div>
                 <p className="text-right">
                   <span className="block text-2xl font-bold">{formatPlanPrice(control)}</span>
-                  <span className="text-xs text-gray-light">one-off</span>
+                  <span className="text-xs text-gray-light">from the next cohort</span>
                 </p>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-gray-light">{control.summary}</p>
