@@ -1,3 +1,6 @@
+// @explanatory-header-exempt — the dark hero opens with what this is, what to do and why it
+// matters (badge + H1 + the programme paragraph); a full <ExplanatoryHeader/> would duplicate it
+// and clash with the marketing theme. Same exemption as the home page.
 import type { Metadata } from 'next'
 import {
   AlertTriangle,
