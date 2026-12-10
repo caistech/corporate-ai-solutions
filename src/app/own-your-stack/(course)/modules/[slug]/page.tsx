@@ -123,6 +123,16 @@ export default async function ModulePage({ params }: { params: { slug: string } 
                     <p className="font-medium">{step.title}</p>
                     <p className="mt-1 text-sm leading-relaxed text-gray-light">{step.detail}</p>
                     {step.command && <CommandBlock command={step.command} />}
+                    {mod.slug === 'stand-up-your-harness' &&
+                      step.title === 'Go to your repo folder' &&
+                      !repoLocalPath && (
+                        <Link
+                          href="/own-your-stack/modules/connect-the-repo"
+                          className="mt-2 inline-flex min-h-[44px] items-center text-sm text-accent underline underline-offset-4"
+                        >
+                          Open Session 2 and add the folder →
+                        </Link>
+                      )}
                   </div>
                 </div>
               </li>
