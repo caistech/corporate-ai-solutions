@@ -31,7 +31,7 @@ The first concierge run produced the correction this document exists for. Put si
 - Adrian, on Emergent, saved a branch and tried to merge it into `main`. He hit **three conflicts** (two backend, one frontend) and, unsure, clicked **"accept current change" for all three**. In a merge, *current* is the side already on the receiving branch, so accepting it for every file keeps one side and silently discards the other. He may have lost work in those files.
 - The merge then failed at **"Install dependencies — exit code 1"**. Exit code 1 is the result, not the cause; the cause is the `npm ERR!` line above it, most likely `npm ci` against a lockfile that no longer matches.
 - **What changed as a result:** Module 1 now *makes `main` green* before anything else, teaches conflict literacy, and the probe runs `npm ci` and the build — not just `npm run dev`.
-- **Allowance implication:** Module 1 growing from 20 to 30 minutes puts Stage 1 at ~90 minutes, which is the whole 90-minute allowance with no room for retries. Raise the per-stage allowance to **120 minutes** (voice cost ~$9–10 per stage, contribution still ~68%); do not leave the course one bad session away from its cap.
+- **Allowance implication:** hand-holding a true newbie is longer than the module estimate. Module 1 alone is now 30 minutes and Stage 1 is ~90, which is the whole 90-minute allowance with no room for a stuck step. Raise the per-stage cap to **150 minutes** (voice ~$11.50, plus inference, still ~60% contribution); do not leave the course one bad session away from its cap.
 
 Two hypotheses moved: **H1** (the builder does not pull from the repo) is confirmed as the working assumption, and the *install* stall is shown to arrive **before** the course begins, not in Module 5.
 
@@ -70,10 +70,40 @@ Each is its own purchase, each split 50/50 with the distributor. Decided 2026-12
 
 - **Format:** five sessions, 20–35 minutes each, by voice or typed. Typed is a first-class path — if a session is typed, note it.
 - **Who:** the operator (or a coach agent) asks; Adrian produces the artefact live and pastes/opens it.
-- **Time budget:** Stage 1 is ~80 minutes, Stage 2 ~70, plus a 15-minute debrief — 165 in all. This is the **measurement target** that becomes the product's allowance.
+- **Time budget:** Stage 1 is ~90 minutes, Stage 2 ~70, plus a 15-minute debrief — 175 in all. This is the **measurement target**; the product's cap sits higher (150 per stage) so one stuck step does not end the session.
 - **Stopping is allowed.** A founder who completes Stage 1 and stops has a true copy and a working harness. Record where he stopped.
 - **The written record:** one shared document per founder. Each module adds its artefact link and the answers. Adrian keeps it.
 - **No links on the first contact; one question he can answer in a line.**
+
+---
+
+## 2.1 Newbie-first — the agent leads, in plain words
+
+Adrian's first run proved the audience: a founder on a builder may never have used GitHub, a branch, a pull request or a terminal. The course is not a set of instructions to read; it is someone talking them through, one step at a time, checking each step before moving on.
+
+**The opening intake — the agent asks, in this order:**
+
+1. What did you use to build the app — Emergent, Lovable, Base44, Bolt, or something else?
+2. Have you used GitHub before? If not, that is fine; I will walk you through it.
+3. Do you have a GitHub account? If not, we will make one; it takes two minutes.
+4. Do you work on a Mac or Windows?
+5. Have you ever typed a command into a terminal? If not, I will tell you exactly what to type.
+6. What is the app called, and who uses it?
+7. What is the most annoying thing about the builder right now?
+
+**Plain-language rule:** never use a term without a gloss at first use, and ask before assuming.
+
+- **repo** — a folder of your code that lives on GitHub, with its history.
+- **commit** — a saved snapshot you can go back to.
+- **branch** — a copy you can try things on without changing the main one.
+- **pull request** — a request to merge your branch into main, with a diff someone can review.
+- **merge** — bringing the two copies together; when both changed the same lines, that is a conflict.
+- **CI** — an automatic check that your code installs and builds.
+- **DNS** — the phone book that points your domain at a server.
+
+**At a merge conflict, stop them.** If the user says they are about to click "accept current change" on every file, stop: explain that it keeps one side and throws the other away, and look at each file together. That is the exact failure from the first run.
+
+**Time:** hand-holding a true newbie takes longer than the module estimate. Target ~90–120 minutes for Stage 1, but set the **cap at 150 minutes** so one stuck step does not eat the allowance.
 
 ---
 
@@ -96,7 +126,7 @@ If he cannot get the source into a repo at all, Stage 1 is manual reconstruction
 
 ---
 
-## 4. Stage 1 — own the code (80 minutes)
+## 4. Stage 1 — own the code (90 minutes, 150 cap)
 
 ### Module 1 — Connect the repo, and make `main` green (30 min)
 

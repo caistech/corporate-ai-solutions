@@ -22,6 +22,8 @@ Five modules in all. The order is deliberate: ownership first, cutover only when
 
 **Who it is for:** a founder with customers, a domain or contracts on a builder (Emergent, Lovable, Base44, Bolt) who has hit the ceiling — one-way exports, credits, no PR review, locked secrets, no data portability.
 
+**Assume no prior knowledge — this is hand-holding, not a manual.** Adrian's first run proved it: a founder on a builder may never have used GitHub, a branch, a pull request or a terminal. The course is not a set of instructions to read; it is a person talking them through, one step at a time, in plain words, checking each step before moving on. Never use a term without a plain-language gloss at first use, and ask before assuming. The measure is not "did they read it" — it is "did they get to the result with someone beside them". Teach only the concept needed for the next click; this is a migration, not a course in programming.
+
 **Commercial shape:** two one-off purchases, each in USD + tax, each split **50/50** between GBTA and the distributor on the ex-tax amount:
 
 | Product | Stage | Price | What it buys |
@@ -151,6 +153,7 @@ Also confirmed against the installed package types: `avatarUrl`, `coachName`, `t
 - **Two agents, not one.** `OWN_YOUR_STACK_AGENT_ID` (`agent_6701m9epkn7df9s99czp3vczgpzh`, provisioned 2026-12-10) is the **public landing clarifier**: 600s, no tools, no memory, a public ID by design. It must **not** be the in-course coach — anyone can read that ID from the bundle and talk to it. The course gets a **separate, authenticated coach**: 1200s, the client tools, memory scoped by student, and access resolved server-side via `getSignedUrl`. Prefer `ensureUserAgent` per student; a shared coach agent is acceptable only if signed-URL access gates it.
 - **Same widget, different placement.** The landing page embeds `VoiceWidget` in one section. The course mounts `CourseVoiceProvider` in `src/app/own-your-stack/layout.tsx` as a **persistent panel beside the module** (`inline` or `sidebar`), so the coach is reachable from every page and the conversation survives navigation. The widget owns its connection and exposes no session handle — a page-level mount dies on navigation.
 - **Persona:** Morgan for beta (CAS canonical voice and avatar); Aria later as a branded config. Same engine, different prompt and tools.
+- **The agent leads; the page is a workspace.** The coach conducts the intake ("what builder are you using?", "have you used GitHub?", "Mac or Windows?", "have you used a terminal?") and then drives every step: say the action in plain words, wait for the result, check it, move on. The module page is not a textbook — it shows where they are, the one next action, and the artefact once it exists. If the user is stuck, the coach offers to do it with them or to take the simplest path; it never dead-ends them.
 - **Chrome changes inside the course.** The landing page is public marketing and keeps the CAS header/footer. Every authenticated course route carries the course's own nav — modules, progress, Settings, Sign Out (`PRODUCT_STANDARDS` §4) — and the marketing voice agent stays suppressed there.
 
 ---
@@ -357,6 +360,10 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 
 ## 13. Acceptance checks
 
+- A founder who has **never used GitHub** completes Stage 1 guided entirely by the coach — no documentation to read, no assumed vocabulary.
+- The coach asks the intake questions before the first action: builder, GitHub account, operating system, terminal experience.
+- No term (repo, commit, branch, pull request, merge, CI, DNS) is used without a plain-language gloss at first use.
+- At a merge conflict, the coach stops the user before they accept-all and explains what each side is.
 - Text-only path completes the whole intake without a mic, and typed answers are persisted — not swallowed.
 - The transcript shows every turn, including typed ones.
 - Navigating between modules does not drop the session.
