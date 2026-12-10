@@ -35,15 +35,14 @@ export const COACH_AGENT_ID =
 export const hasCoachAgent = (): boolean => COACH_AGENT_ID.trim().length > 0
 
 /**
- * The Own Your Stack landing-page guide.
+ * The Own Your Stack landing-page guide (Morgan).
  *
- * No dedicated agent is provisioned yet, so this falls back to Morgan (COACH_AGENT_ID) with an
- * Own Your Stack prompt override on the widget. A dedicated agent is preferred — the prompt and
- * tools differ — and should be provisioned with `NEXT_PUBLIC_ELEVENLABS_AGENT_OWN_YOUR_STACK`
- * before the course ships. Public by design, like the others.
+ * Provisioned 2026-12-10 (scripts/provision-own-your-stack-agent.ts). Public by design — the
+ * ElevenLabs Security allowlist (prod + *.vercel.app + localhost) is what guards the workspace key.
  */
 export const OWN_YOUR_STACK_AGENT_ID =
-  process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_OWN_YOUR_STACK || COACH_AGENT_ID
+  process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_OWN_YOUR_STACK ||
+  'agent_6701m9epkn7df9s99czp3vczgpzh'
 
 /** True once the Own Your Stack agent ID is available. */
 export const hasOwnYourStackAgent = (): boolean => OWN_YOUR_STACK_AGENT_ID.trim().length > 0

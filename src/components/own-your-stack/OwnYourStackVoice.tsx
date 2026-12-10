@@ -6,24 +6,11 @@ import { OWN_YOUR_STACK_AGENT_ID, hasOwnYourStackAgent } from '@/voice.config'
 
 const CONTACT_EMAIL = 'dennis@corporateaisolutions.com'
 
-const COURSE_PROMPT = [
-  'You are Morgan, the voice guide for Own Your Stack, a two-stage programme for founders whose',
-  'builder (Emergent, Lovable, Base44 or Bolt) has become friction.',
-  '',
-  'Stage 1 — Own Your Stack, USD $79 + tax. The founder gets a true copy of their source in a',
-  'GitHub repo they own, and stands up their own coding harness on it. The builder keeps running',
-  'their app. Changes the harness makes stay on a branch and do not reach the live app yet.',
-  'Stage 2 — Control Your Stack, USD $99 + tax. The cutover: deploy from their repo, move secrets,',
-  'data and domain, and leave the builder.',
-  '',
-  'Be concrete and brief. Ask what builder they are on and whether it connects to GitHub, because',
-  'that decides how safely the harness can work. Do not invent product features or promise that a',
-  'builder pulls from the repo. If asked about price, state the two prices and that it is sold',
-  'through their advisor. Keep answers under 90 seconds.',
-].join('\n')
-
 /**
  * The landing-page voice surface. Consumes the shared VoiceWidget (the Kira shape) — never a fork.
+ *
+ * The guide's prompt is baked at provision time (scripts/provision-own-your-stack-agent.ts) and
+ * client overrides are disabled on the agent, so there is nothing here to drift or be injected.
  *
  * `onTextFallbackSubmit` is wired because the widget hands typed fallback input to that optional
  * callback and clears the box regardless: without it, a visitor with no microphone types a
@@ -52,13 +39,6 @@ export function OwnYourStackVoice() {
         textFallback
         textInput
         onTextFallbackSubmit={(text: string) => setFallbackText(text)}
-        overrides={{
-          agent: {
-            firstMessage:
-              "Hi — I'm Morgan. Ask me anything about getting your code off the builder: what Stage 1 changes, whether yours connects to GitHub, or what Stage 2 involves. Which builder are you on?",
-            prompt: { prompt: COURSE_PROMPT },
-          },
-        }}
       />
 
       {fallbackText && (
