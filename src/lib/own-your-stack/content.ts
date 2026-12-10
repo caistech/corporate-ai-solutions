@@ -23,6 +23,22 @@ export interface CourseModule {
 export const COURSE_MODULES: CourseModule[] = [
   {
     n: 1,
+    slug: 'inventory-the-scaffold',
+    stage: 1,
+    name: 'What the platform was doing for you',
+    goal:
+      'Name the pieces the builder supplied — and which of them you would lose by leaving — before you touch anything.',
+    youDo:
+      'Walk the list with Morgan: sign-in, database, file storage, environment variables, the deploy and the domain. For each one, say whether you set it up or the builder did.',
+    why:
+      'You cannot protect what you cannot name. The platform was doing this quietly; leaving without knowing it is how Stage 2 turns into a rebuild.',
+    proves:
+      'You can point at each of the six and say who owns it. Anything the builder owns is Stage 2 work.',
+    checkpoint:
+      'Tell me, for each of the six: did you set it up, or did the builder? Anything you did not set up is something we have to replace.',
+  },
+  {
+    n: 2,
     slug: 'connect-the-repo',
     stage: 1,
     name: 'Connect the repo',
@@ -38,7 +54,7 @@ export const COURSE_MODULES: CourseModule[] = [
       'Show me the repo page and read the top level file names. Then, on a clean clone, run the install and the build. If it does not install, that is the work — we do not move on.',
   },
   {
-    n: 2,
+    n: 3,
     slug: 'stand-up-your-harness',
     stage: 1,
     name: 'Stand up your harness',
@@ -54,7 +70,7 @@ export const COURSE_MODULES: CourseModule[] = [
       'Ask the assistant what your home page renders, and paste its answer. Then tell me: did the app start on your computer? If it did not, read me the first error.',
   },
   {
-    n: 3,
+    n: 4,
     slug: 'make-it-safe',
     stage: 1,
     name: 'Make it safe',
@@ -69,7 +85,7 @@ export const COURSE_MODULES: CourseModule[] = [
       'Show me the repo guide and the branch name. Read the rule back to me in your own words, then tell me what would happen if the assistant edited main.',
   },
   {
-    n: 4,
+    n: 5,
     slug: 'work-the-loop',
     stage: 2,
     name: 'Work the loop',
@@ -83,7 +99,7 @@ export const COURSE_MODULES: CourseModule[] = [
       'Show me the merged change and walk me through it: branch, edit, test, review, merge. If I asked you to undo it, what would you do?',
   },
   {
-    n: 5,
+    n: 6,
     slug: 'own-the-runtime',
     stage: 2,
     name: 'Own the runtime',

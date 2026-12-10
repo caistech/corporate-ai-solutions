@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import {
   ArrowRight,
   Check,
+  EyeOff,
   GitBranch,
   Globe,
   KeyRound,
@@ -16,6 +17,7 @@ import { Button } from '@/components/ui/Button'
 import { CourseSessionBadge } from '@/components/own-your-stack/CourseSessionBadge'
 import { OwnYourStackVoice } from '@/components/own-your-stack/OwnYourStackVoice'
 import { OYS_PLANS, formatPlanPrice } from '@/lib/own-your-stack/pricing'
+import { COURSE_MODULES as modules } from '@/lib/own-your-stack/content'
 
 export const metadata: Metadata = {
   title: 'Own Your Stack',
@@ -44,60 +46,10 @@ const pains = [
     title: 'You cannot hire into it',
     body: 'No repo, no pull requests (a request to merge a change), no review. You cannot hand the project to a developer, so you cannot buy your way out of the ceiling either.',
   },
-]
-
-const modules = [
   {
-    n: 1,
-    stage: 'Stage 1',
-    name: 'Connect the repo',
-    youDo:
-      'Open your builder GitHub connection. If it has one, connect it. If it does not, export the zip, unzip it, run git init (start tracking the folder), and push it (upload it) to a new repo you own.',
-    why:
-      'The code stops being hostage. It is a copy you can read, diff, back up and hand to anyone, while your builder keeps running the app exactly as it does now.',
-    proves:
-      'The repo opens and the file list is your source, not a build artifact. We record which way your builder syncs, because that decides how safely the harness can write.',
-  },
-  {
-    n: 2,
-    stage: 'Stage 1',
-    name: 'Stand up your harness',
-    youDo:
-      'Clone the repo (download your copy). Run the install. Start it locally. Install Claude Code — an AI assistant on your own computer — point it at the folder, and ask it to explain the home page.',
-    why:
-      'You get a second way to change the code that spends no credits and waits for no builder. Then we probe whether the code actually runs outside the platform.',
-    proves:
-      'The assistant answers a question about your own repo, and the probe records one of three outcomes: runs, runs with dependencies, or does not run.',
-  },
-  {
-    n: 3,
-    stage: 'Stage 1',
-    name: 'Make it safe',
-    youDo:
-      'Write the repo guide. Add the rule: never push to main (the main copy of your code). Make the first branch (a separate copy you can try things on) and let the assistant change one line on it.',
-    why:
-      'Trying things becomes safe. Nothing the assistant does can touch the app your customers are using, and nothing it does spends a credit.',
-    proves:
-      'The guide names your own off-limits paths, and the change lives on a branch, not on main.',
-  },
-  {
-    n: 4,
-    stage: 'Stage 2',
-    name: 'Work the loop',
-    youDo:
-      'Pick a one-line change. Branch, edit, run it, open a pull request (a request to merge your change), review the diff (the exact lines that changed), merge.',
-    why:
-      'This is the loop every engineer already uses, which is why you can now hire one, or be one.',
-    proves: 'The change is on a main you control, and you can explain each step back.',
-  },
-  {
-    n: 5,
-    stage: 'Stage 2',
-    name: 'Own the runtime',
-    youDo:
-      'Connect the repo to a host. Set the environment variables (settings like API keys). Deploy (put it live). Point the domain (your web address) at it. Perform a rollback (undo the deploy).',
-    why: 'Secrets, data and domain stop being leverage the builder holds over you.',
-    proves: 'The URL loads from your deploy, and the rollback was shown, not described.',
+    icon: EyeOff,
+    title: 'You do not know what it is doing for you',
+    body: 'The builder set up the sign-in, the database, the file storage, the deploy and the domain. You never had to learn what they were, so you will not notice them until they are gone.',
   },
 ]
 
@@ -130,7 +82,7 @@ export default function OwnYourStackPage() {
           </span>
           <h1 className="mt-6">Own your code, without leaving the tool you already know.</h1>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-light sm:text-xl">
-            A five-session programme for founders on Emergent, Lovable, Base44 and Bolt. Stage 1 puts
+            A six-session programme for founders on Emergent, Lovable, Base44 and Bolt. Stage 1 puts
             your source in a repo you own — the folder of your code that lives on GitHub — and stands
             up your own coding harness: an AI assistant on your own computer that can edit that code.
             Your builder keeps running your app. Stage 2 is yours when you are ready to leave.
@@ -197,7 +149,7 @@ export default function OwnYourStackPage() {
           <p className="mb-3 font-medium text-accent">Session by session</p>
           <h2>What you actually do</h2>
           <p className="mt-4 max-w-3xl text-gray-light">
-            Five sessions, step by step. Every one ends with something you produced and the coach can
+            Six sessions, step by step. Every one ends with something you produced and the coach can
             check — a repo, a branch, a pull request, a live URL. Nothing is marked done because you
             said so, and you can pause and pick it up later.
           </p>
@@ -208,13 +160,13 @@ export default function OwnYourStackPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                      step.stage === 'Stage 1' ? 'bg-accent text-black' : 'bg-orange text-white'
+                      step.stage === 1 ? 'bg-accent text-black' : 'bg-orange text-white'
                     }`}
                   >
                     {step.n}
                   </span>
                   <span className="text-xs uppercase tracking-widest text-gray-light">
-                    {step.stage}
+                    Stage {step.stage}
                   </span>
                   <h3 className="text-lg">{step.name}</h3>
                 </div>
