@@ -18,6 +18,8 @@ export interface CourseModule {
   proves: string
   /** What the coach says to verify the step, in plain words. */
   checkpoint: string
+  /** 'link' for sessions that produce a URL; 'note' for the inventory, whose artefact is written. */
+  artefactKind: 'link' | 'note'
 }
 
 export const COURSE_MODULES: CourseModule[] = [
@@ -26,6 +28,7 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'inventory-the-scaffold',
     stage: 1,
     name: 'What the platform was doing for you',
+    artefactKind: 'note',
     goal:
       'Name the pieces the builder supplied — and which of them you would lose by leaving — before you touch anything.',
     youDo:
@@ -42,6 +45,7 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'connect-the-repo',
     stage: 1,
     name: 'Connect the repo',
+    artefactKind: 'link',
     goal:
       'A true copy of your source in a GitHub repo you own, with a main that installs and builds — before anything else touches it.',
     youDo:
@@ -58,6 +62,7 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'stand-up-your-harness',
     stage: 1,
     name: 'Stand up your harness',
+    artefactKind: 'link',
     goal:
       'A coding assistant on your own computer, pointed at your repo — and a verified answer on whether the code runs outside the builder.',
     youDo:
@@ -74,6 +79,7 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'make-it-safe',
     stage: 1,
     name: 'Make it safe',
+    artefactKind: 'link',
     goal: 'A repo guide and one rule: the assistant never writes main while your builder owns it.',
     youDo:
       'Write the repo guide. Add the rule: never push to main (the main copy of your code). Make the first branch (a separate copy you can try things on) and let the assistant change one line on it.',
@@ -89,6 +95,7 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'work-the-loop',
     stage: 2,
     name: 'Work the loop',
+    artefactKind: 'link',
     goal: 'Take a change from idea to merged code on a main you control.',
     youDo:
       'Pick a one-line change. Branch, edit, run it, open a pull request (a request to merge your change), review the diff (the exact lines that changed), merge.',
@@ -103,6 +110,7 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'own-the-runtime',
     stage: 2,
     name: 'Own the runtime',
+    artefactKind: 'link',
     goal: 'It deploys from your repo, on your accounts, with your secrets — and you can roll back.',
     youDo:
       'Connect the repo to a host. Set the environment variables (settings like API keys). Deploy (put it live). Point the domain (your web address) at it. Perform a rollback (undo the deploy).',

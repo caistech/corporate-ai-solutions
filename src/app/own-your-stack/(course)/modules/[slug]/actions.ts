@@ -7,18 +7,25 @@ import { moduleBySlug } from '@/lib/own-your-stack/content'
 
 /**
  * Record the artefact the founder produced. This is not a checkpoint pass — the coach verifies
- * the checkpoint by pulling progress. Saving an artefact only moves the module to
- * `artefact_ready`.
+ * the checkpoint. Saving an artefact only moves the module to `artefact_ready`.
+ *
+ * The inventory session produces a written list, not a URL, so it saves a note instead.
  */
 export async function saveArtefact(formData: FormData): Promise<void> {
   const slug = String(formData.get('slug') ?? '')
-  const artefactUrl = String(formData.get('artefact_url') ?? '').trim()
   const mod = moduleBySlug(slug)
 
-  if (!mod || !/^https?:\/\//i.test(artefactUrl)) return
+  if (!mod) return
 
   const access = await getCourseAccess()
   if (!access.studentId) return
+
+  const isNote = mod.artefactKind === 'note'
+  const note = String(formData.get('artefact_note') ?? '').trim()
+  const url = String(formData.get('artefact_url') ?? '').trim()
+
+  if (isNote && !note) return
+  if (!isNote && !/^https?:\/\//i.test(url)) return
 
   const { error } = await supabaseAdmin()
     .from('course_progress')
@@ -27,9 +34,10 @@ export async function saveArtefact(formData: FormData): Promise<void> {
         student_id: access.studentId,
         stage: mod.stage,
         module_slug: slug,
-        artefact_url: artefactUrl,
+        artefact_url: isNote ? null : url,
+        artefact_note: isNote ? note.slice(0, 4000) : null,
         status: 'artefact_ready',
-        next_action: 'Send Morgan the link in the coach panel — she will check it.',
+        next_action: 'Send Morgan what you produced in the coach panel — she checks it.',
       },
       { onConflict: 'student_id,module_slug' }
     )

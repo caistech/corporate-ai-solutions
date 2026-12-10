@@ -5,6 +5,7 @@ export interface ProgressRow {
   module_slug: string
   status: string
   artefact_url: string | null
+  artefact_note: string | null
   checkpoint_passed: boolean
   next_action: string | null
 }
@@ -24,8 +25,8 @@ export function ProgressChecklist({ rows }: { rows: ProgressRow[] }) {
           const row = bySlug.get(m.slug)
           const status = row?.checkpoint_passed
             ? 'Passed'
-            : row?.artefact_url
-              ? 'Link saved — waiting for the check'
+            : row?.artefact_url || row?.artefact_note
+              ? 'Saved — waiting for the check'
               : row?.status === 'started'
                 ? 'In progress'
                 : 'Not started'
@@ -57,6 +58,10 @@ export function ProgressChecklist({ rows }: { rows: ProgressRow[] }) {
                     {row.artefact_url}
                   </a>
                 </p>
+              )}
+
+              {!row?.artefact_url && row?.artefact_note && (
+                <p className="mt-3 whitespace-pre-wrap text-sm text-accent">{row.artefact_note}</p>
               )}
 
               {!row?.checkpoint_passed && (
