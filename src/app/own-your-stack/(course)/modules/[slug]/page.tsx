@@ -1,0 +1,117 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getCourseAccess } from '@/lib/own-your-stack/access'
+import { supabaseAdmin } from '@/lib/supabase'
+import { moduleBySlug } from '@/lib/own-your-stack/content'
+import { saveArtefact } from './actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function ModulePage({ params }: { params: { slug: string } }) {
+  const mod = moduleBySlug(params.slug)
+  if (!mod) notFound()
+
+  const access = await getCourseAccess()
+  const stageOpen = access.products.includes(mod.stage === 1 ? 'own' : 'control')
+
+  if (!stageOpen) {
+    return (
+      <div className="py-16">
+        <p className="mb-3 font-medium text-orange">Stage 2</p>
+        <h1 className="text-3xl">{mod.name} is locked.</h1>
+        <p className="mt-4 max-w-2xl text-gray-light">
+          Stage 2 is a separate purchase. Ask your advisor to add it, and this session opens.
+        </p>
+        <p className="mt-6">
+          <Link href="/own-your-stack/modules" className="text-accent underline underline-offset-4">
+            Back to the modules
+          </Link>
+        </p>
+      </div>
+    )
+  }
+
+  let artefactUrl: string | null = null
+  if (access.studentId) {
+    const { data } = await supabaseAdmin()
+      .from('course_progress')
+      .select('artefact_url')
+      .eq('student_id', access.studentId)
+      .eq('module_slug', mod.slug)
+      .maybeSingle()
+    artefactUrl = (data?.artefact_url as string | null) ?? null
+  }
+
+  return (
+    <article className="space-y-8">
+      <header>
+        <p className="text-xs uppercase tracking-widest text-gray-light">
+          Stage {mod.stage} · Session {mod.n}
+        </p>
+        <h1 className="mt-2 text-3xl">{mod.name}</h1>
+        <p className="mt-4 text-gray-light">{mod.goal}</p>
+      </header>
+
+      <section>
+        <h2 className="text-lg">You do</h2>
+        <p className="mt-2 text-gray-light">{mod.youDo}</p>
+      </section>
+
+      <section>
+        <h2 className="text-lg">Why it works</h2>
+        <p className="mt-2 text-gray-light">{mod.why}</p>
+      </section>
+
+      <section>
+        <h2 className="text-lg">How the coach knows</h2>
+        <p className="mt-2 text-gray-light">{mod.proves}</p>
+      </section>
+
+      <section className="rounded-2xl border border-accent/40 bg-accent/5 p-5">
+        <h2 className="text-lg">The check</h2>
+        <p className="mt-2 text-sm text-gray-light">{mod.checkpoint}</p>
+      </section>
+
+      <section>
+        <h2 className="text-lg">Your artefact</h2>
+        <p className="mt-2 text-sm text-gray-light">
+          Paste the link to what you produced — the repo, the branch, the pull request, the live URL.
+          Morgan checks it in the coach panel; this link is what she looks at.
+        </p>
+
+        <form action={saveArtefact} className="mt-4 space-y-3">
+          <input type="hidden" name="slug" value={mod.slug} />
+          <label className="block">
+            <span className="text-sm text-gray-light">Link to the artefact</span>
+            <input
+              type="url"
+              name="artefact_url"
+              required
+              defaultValue={artefactUrl ?? ''}
+              placeholder="https://github.com/you/your-app"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-border bg-black px-3 text-base text-white outline-none focus:border-accent"
+            />
+          </label>
+          <button
+            type="submit"
+            className="min-h-[44px] rounded-lg bg-accent px-4 text-sm font-bold text-black transition-colors hover:bg-white"
+          >
+            Save the artefact
+          </button>
+        </form>
+
+        {artefactUrl && (
+          <p className="mt-3 break-all text-sm text-gray-light">
+            Saved: <span className="text-accent">{artefactUrl}</span>
+          </p>
+        )}
+      </section>
+
+      <p>
+        <Link href="/own-your-stack/modules" className="text-sm text-accent underline underline-offset-4">
+          Back to the modules
+        </Link>
+      </p>
+    </article>
+  )
+}

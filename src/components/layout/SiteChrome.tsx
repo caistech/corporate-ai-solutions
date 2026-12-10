@@ -9,7 +9,13 @@ import { usePathname } from 'next/navigation'
 // 2026-05-27 (Anneke: "two navs stacked… I'd drop the marketing chrome entirely behind /admin").
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  if (pathname?.startsWith('/admin')) return null
+  // The course's authenticated routes carry their own sidebar and coach panel; the marketing
+  // header/footer above them would be a second nav (the same finding as /admin). The public
+  // course landing and the auth pages keep the marketing chrome.
+  const isCourseSurface =
+    pathname?.startsWith('/own-your-stack/modules') || pathname?.startsWith('/own-your-stack/progress')
+
+  if (pathname?.startsWith('/admin') || isCourseSurface) return null
   return <>{children}</>
 }
 
