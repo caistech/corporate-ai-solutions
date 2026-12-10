@@ -140,11 +140,18 @@ supabase/migrations/
 `src/components/admin/VoiceCoach.tsx` is the in-repo reference: `mode="interview"`, `placement="inline"`, `transcript`, `textFallback`, `textInput`, `clientTools`, `onReady`, `onConnect`. Copy that usage, **and** correct the four deviations:
 
 1. **Wire `onTextFallbackSubmit`.** `textFallback` only appears when voice can't run, and its submit goes to the *optional* `onTextFallbackSubmit` prop. VoiceCoach does not pass it, so the fallback box accepts text and clears with no handler — the swallowed-input bug documented in `TESTING_STANDARD.md` §2.2. The course's acceptance check ("text-only path completes the whole intake") depends on this handler. Decide what it does with no live session: at minimum, persist the answer and advance the checkpoint; do not clear silently.
-2. **One voice widget per page.** The root layout mounts the legacy `<VoiceAgent />` globally (`src/app/layout.tsx`). `SiteChrome` hides the marketing chrome only on `/admin` (`src/components/layout/SiteChrome.tsx`). Extend it to `/distributor` and `/own-your-stack`, or two sessions mount on top of each other and the cost doubles.
+2. **One voice widget per page.** The root layout mounts the legacy `<VoiceAgent />` globally. `/own-your-stack` now suppresses it inside `VoiceAgent.tsx` (implemented 2026-12-10) while keeping the marketing chrome. For `/distributor`, suppress the agent the same way or hide the whole marketing chrome — the course provider must be the only voice surface, or two sessions mount on top of each other and the cost doubles.
 3. **Idle auto-end.** ElevenLabs bills connected time. The 1200s cap plus a wrap-up warning is not enough; add an inactivity timeout so a walked-away tab stops burning the founder's allowance.
 4. **Identity is server-derived.** The widget never sends an identity the agent relays to tools. `onConnect` posts the conversation id; the session route resolves the founder server-side.
 
 Also confirmed against the installed package types: `avatarUrl`, `coachName`, `transcript`, `onReady`, `textInput`, `textFallback`, `onTextFallbackSubmit`, `clientTools`, `onConnect` all exist. **Re-verify against the version installed on the build branch** — the reference file predates several minors.
+
+**Agent and mount — the landing page is not the course.**
+
+- **Two agents, not one.** `OWN_YOUR_STACK_AGENT_ID` (`agent_6701m9epkn7df9s99czp3vczgpzh`, provisioned 2026-12-10) is the **public landing clarifier**: 600s, no tools, no memory, a public ID by design. It must **not** be the in-course coach — anyone can read that ID from the bundle and talk to it. The course gets a **separate, authenticated coach**: 1200s, the client tools, memory scoped by student, and access resolved server-side via `getSignedUrl`. Prefer `ensureUserAgent` per student; a shared coach agent is acceptable only if signed-URL access gates it.
+- **Same widget, different placement.** The landing page embeds `VoiceWidget` in one section. The course mounts `CourseVoiceProvider` in `src/app/own-your-stack/layout.tsx` as a **persistent panel beside the module** (`inline` or `sidebar`), so the coach is reachable from every page and the conversation survives navigation. The widget owns its connection and exposes no session handle — a page-level mount dies on navigation.
+- **Persona:** Morgan for beta (CAS canonical voice and avatar); Aria later as a branded config. Same engine, different prompt and tools.
+- **Chrome changes inside the course.** The landing page is public marketing and keeps the CAS header/footer. Every authenticated course route carries the course's own nav — modules, progress, Settings, Sign Out (`PRODUCT_STANDARDS` §4) — and the marketing voice agent stays suppressed there.
 
 ---
 
