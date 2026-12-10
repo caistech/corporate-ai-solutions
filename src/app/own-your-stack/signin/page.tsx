@@ -15,7 +15,7 @@ export default function SignInPage() {
           supabaseAnonKey={process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!}
           createBrowserClient={createBrowserClient}
           brandName="Own Your Stack"
-          redirectTo="/own-your-stack"
+          redirectTo="/own-your-stack/modules"
           signupPath="/own-your-stack/signup"
           forgotPasswordPath="/own-your-stack/forgot-password"
           callbackPath="/own-your-stack/auth/callback"

@@ -2,21 +2,21 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/own-your-stack/auth-client'
 
 /**
  * The tester's front door on the course home.
  *
  * Signed out: links to the normal sign-in and sign-up pages.
- * Signed in: shows who they are, and signs them out so they can return at their own timing.
- * Session read is client-side — this is a badge, not an access gate. Gating lives server-side
- * against the entitlement (Phase 1), never here.
+ * Signed in: shows who they are, a direct way into the course, and a sign-out so they can return
+ * at their own timing. Session read is client-side — this is a badge, not an access gate.
  */
 export function CourseSessionBadge() {
   const [email, setEmail] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const router = useRouter()
+  const pathname = usePathname()
   const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
@@ -54,9 +54,19 @@ export function CourseSessionBadge() {
     )
   }
 
+  const onCourseSite = pathname?.startsWith('/own-your-stack') ?? false
+
   return (
     <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-gray-light">
       <span>Signed in as {email}</span>
+      {onCourseSite && (
+        <Link
+          href="/own-your-stack/modules"
+          className="inline-flex min-h-[44px] items-center rounded-lg bg-accent px-3 text-sm font-bold text-black transition-colors hover:bg-white"
+        >
+          Go to your course
+        </Link>
+      )}
       <button
         type="button"
         onClick={async () => {

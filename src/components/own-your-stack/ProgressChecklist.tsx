@@ -25,7 +25,7 @@ export function ProgressChecklist({ rows }: { rows: ProgressRow[] }) {
           const status = row?.checkpoint_passed
             ? 'Passed'
             : row?.artefact_url
-              ? 'Artefact ready — waiting for the check'
+              ? 'Link saved — waiting for the check'
               : row?.status === 'started'
                 ? 'In progress'
                 : 'Not started'

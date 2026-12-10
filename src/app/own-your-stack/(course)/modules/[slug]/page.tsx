@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
 import { moduleBySlug } from '@/lib/own-your-stack/content'
+import { SubmitButton } from '@/components/own-your-stack/SubmitButton'
 import { saveArtefact } from './actions'
 
 export const dynamic = 'force-dynamic'
@@ -20,7 +21,14 @@ export default async function ModulePage({ params }: { params: { slug: string } 
         <p className="mb-3 font-medium text-orange">Stage 2</p>
         <h1 className="text-3xl">{mod.name} is locked.</h1>
         <p className="mt-4 max-w-2xl text-gray-light">
-          Stage 2 is a separate purchase. Ask your advisor to add it, and this session opens.
+          Stage 2 is a separate purchase.{' '}
+          <a
+            href="mailto:dennis@corporateaisolutions.com?subject=Control%20Your%20Stack%20(%2499)"
+            className="text-accent underline underline-offset-4"
+          >
+            Ask about Control Your Stack ($99)
+          </a>{' '}
+          and this session opens.
         </p>
         <p className="mt-6">
           <Link href="/own-your-stack/modules" className="text-accent underline underline-offset-4">
@@ -73,16 +81,16 @@ export default async function ModulePage({ params }: { params: { slug: string } 
       </section>
 
       <section>
-        <h2 className="text-lg">Your artefact</h2>
+        <h2 className="text-lg">Your link</h2>
         <p className="mt-2 text-sm text-gray-light">
           Paste the link to what you produced — the repo, the branch, the pull request, the live URL.
-          Morgan checks it in the coach panel; this link is what she looks at.
+          Morgan checks it when you next talk to her; this link is what she looks at.
         </p>
 
         <form action={saveArtefact} className="mt-4 space-y-3">
           <input type="hidden" name="slug" value={mod.slug} />
           <label className="block">
-            <span className="text-sm text-gray-light">Link to the artefact</span>
+            <span className="text-sm text-gray-light">Link to what you made</span>
             <input
               type="url"
               name="artefact_url"
@@ -92,12 +100,7 @@ export default async function ModulePage({ params }: { params: { slug: string } 
               className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-border bg-black px-3 text-base text-white outline-none focus:border-accent"
             />
           </label>
-          <button
-            type="submit"
-            className="min-h-[44px] rounded-lg bg-accent px-4 text-sm font-bold text-black transition-colors hover:bg-white"
-          >
-            Save the artefact
-          </button>
+          <SubmitButton pendingLabel="Saving…">Save your link</SubmitButton>
         </form>
 
         {artefactUrl && (

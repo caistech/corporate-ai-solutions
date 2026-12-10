@@ -38,7 +38,7 @@ export function CourseVoiceProvider() {
   if (!hasOwnYourStackAgent()) return null
 
   return (
-    <div className="rounded-2xl border border-gray-border bg-gray-dark p-4">
+    <div className="oys-voice min-w-0 overflow-hidden rounded-2xl border border-gray-border bg-gray-dark p-4">
       <VoiceWidget
         agentId={OWN_YOUR_STACK_AGENT_ID}
         mode="interview"

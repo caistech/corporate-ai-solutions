@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic'
 const NAV = [
   { href: '/own-your-stack/modules', label: 'Modules' },
   { href: '/own-your-stack/progress', label: 'Progress' },
+  { href: '/own-your-stack/settings', label: 'Settings' },
 ]
 
 export default async function CourseLayout({ children }: { children: React.ReactNode }) {
@@ -62,9 +63,9 @@ export default async function CourseLayout({ children }: { children: React.React
       </aside>
 
       <main className="min-w-0 flex-1">
-        <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-[1fr_360px]">
+        <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[1fr_360px]">
           <div className="min-w-0">{children}</div>
-          <aside className="lg:sticky lg:top-4 lg:self-start">
+          <aside className="min-w-0 lg:sticky lg:top-4 lg:self-start">
             <CourseVoiceProvider />
           </aside>
         </div>

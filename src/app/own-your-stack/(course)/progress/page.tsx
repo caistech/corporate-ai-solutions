@@ -24,8 +24,8 @@ export default async function ProgressPage() {
         <p className="mb-3 font-medium text-accent">Progress</p>
         <h1 className="text-3xl">Where you are.</h1>
         <p className="mt-4 text-gray-light">
-          This is what the coach can see. It is updated from the work you produce — a repo, an
-          artefact link, a live URL — not from a tick box.
+          This is what the coach can see. It is updated from the work you produce — a repo, a link,
+          a live URL — not from a tick box.
         </p>
       </header>
 

@@ -78,7 +78,7 @@ export default function OwnYourStackPage() {
         <div className="absolute inset-0 bg-grid opacity-30" />
         <div className="relative mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
           <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-2 text-sm text-accent">
-            First cohort · free · Stage 1
+            Beta cohort · testing seats free
           </span>
           <h1 className="mt-6">Own your code, without leaving the tool you already know.</h1>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-light sm:text-xl">
@@ -95,7 +95,10 @@ export default function OwnYourStackPage() {
               See exactly what you do
             </Button>
           </div>
-          <p className="mt-6 text-sm text-gray-light">Sold through your advisor. No subscription.</p>
+          <p className="mt-6 text-sm text-gray-light">
+            Sold through your advisor — a consultant who already works with founders like you. No
+            subscription.
+          </p>
           <CourseSessionBadge />
         </div>
       </section>
@@ -119,13 +122,14 @@ export default function OwnYourStackPage() {
 
       {/* Talk it through */}
       <section id="talk" className="section">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
           <div>
             <p className="mb-3 font-medium text-accent">Talk it through</p>
             <h2>Ask before you decide.</h2>
             <p className="mt-4 leading-relaxed text-gray-light">
               Morgan can tell you whether your builder exports, what Stage 1 actually changes, and
-              what Stage 2 involves. Voice or typed — the text box works without a microphone.
+              what Stage 2 involves. Voice or typed — if voice cannot connect, type your question
+              and it is saved so it is not lost.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-gray-light">
               <li>&ldquo;My builder is Lovable. What do I get in Stage 1?&rdquo;</li>
@@ -137,7 +141,7 @@ export default function OwnYourStackPage() {
               recording.
             </p>
           </div>
-          <div className="rounded-2xl border border-gray-border bg-gray-dark p-4 sm:p-6">
+          <div className="oys-voice min-w-0 overflow-hidden rounded-2xl border border-gray-border bg-gray-dark p-4 sm:p-6">
             <OwnYourStackVoice />
           </div>
         </div>
@@ -203,7 +207,8 @@ export default function OwnYourStackPage() {
           <h2>Two stages. Stop after the first.</h2>
           <p className="mt-4 max-w-3xl text-gray-light">
             Stage 1 is a complete outcome: you own the code and you can work on it. Stage 2 is the
-            cutover, and you buy it only when you want your changes live.
+            cutover, and you buy it only when you want your changes live. The first cohort tests
+            free; the listed prices apply from the next cohort.
           </p>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
