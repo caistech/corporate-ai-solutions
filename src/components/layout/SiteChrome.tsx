@@ -14,8 +14,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   // course landing and the auth pages keep the marketing chrome.
   const isCourseSurface =
     pathname?.startsWith('/own-your-stack/modules') || pathname?.startsWith('/own-your-stack/progress')
+  const isDistributorSurface = pathname?.startsWith('/distributor')
 
-  if (pathname?.startsWith('/admin') || isCourseSurface) return null
+  if (pathname?.startsWith('/admin') || isCourseSurface || isDistributorSurface) return null
   return <>{children}</>
 }
 

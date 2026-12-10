@@ -64,6 +64,26 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // The distributor portal. Auth pages stay reachable; everything else needs a session.
+  // Whether the account is a distributor is checked in the layout, which can query the DB.
+  if (pathname.startsWith('/distributor')) {
+    const isDistributorAuth =
+      pathname === '/distributor/login' ||
+      pathname === '/distributor/signup' ||
+      pathname === '/distributor/forgot-password' ||
+      pathname.startsWith('/distributor/auth/')
+
+    if (isDistributorAuth) return response
+
+    if (!user) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/distributor/login'
+      return NextResponse.redirect(url)
+    }
+
+    return response
+  }
+
   // The course's authenticated routes. Gate them HERE, not in the layout: a redirect thrown in a
   // nested layout is delivered as a meta refresh after the page shell has already rendered (200
   // with content, then a 1-second jump), which is not a gate. Middleware runs before any render.
@@ -147,5 +167,6 @@ export const config = {
     '/api/methodology/:path*',
     '/own-your-stack/modules/:path*',
     '/own-your-stack/progress/:path*',
+    '/distributor/:path*',
   ],
 }
