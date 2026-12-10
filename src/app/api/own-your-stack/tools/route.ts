@@ -81,5 +81,44 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true })
   }
 
+  if (tool === 'pass_checkpoint') {
+    const slug = String(args.slug ?? '')
+    const evidence = String(args.evidence ?? '').trim()
+    const mod = moduleBySlug(slug)
+
+    if (!mod) return NextResponse.json({ error: 'unknown module' }, { status: 404 })
+    if (!evidence) {
+      return NextResponse.json(
+        { error: 'evidence required — the coach must say what it saw' },
+        { status: 400 }
+      )
+    }
+
+    const { error } = await admin.from('course_progress').upsert(
+      {
+        student_id: access.studentId,
+        stage: mod.stage,
+        module_slug: slug,
+        status: 'checkpoint_passed',
+        checkpoint_passed: true,
+        next_action: null,
+      },
+      { onConflict: 'student_id,module_slug' }
+    )
+
+    if (error) {
+      console.error('[own-your-stack/tools] pass_checkpoint failed:', error.message)
+      return NextResponse.json({ error: 'not saved' }, { status: 500 })
+    }
+
+    await admin.from('course_events').insert({
+      student_id: access.studentId,
+      kind: 'checkpoint_passed',
+      detail: { slug, evidence },
+    })
+
+    return NextResponse.json({ ok: true, passed: slug })
+  }
+
   return NextResponse.json({ error: 'unknown tool' }, { status: 400 })
 }
