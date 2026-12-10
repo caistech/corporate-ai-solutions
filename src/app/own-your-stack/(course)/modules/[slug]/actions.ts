@@ -96,6 +96,9 @@ export async function saveScaffoldInventory(formData: FormData): Promise<void> {
     .map((a) => `${a.label}: ${a.value === 'builder' ? 'the builder' : 'me'}`)
     .join('\n')
 
+  // The six answers ARE the check: the server verifies all six are present and valid, so this
+  // checkpoint passes on save. Morgan still reads them back in conversation — but the student must
+  // never be left at "waiting for the check" after doing exactly what she was asked.
   await admin.from('course_progress').upsert(
     {
       student_id: access.studentId,
@@ -103,11 +106,18 @@ export async function saveScaffoldInventory(formData: FormData): Promise<void> {
       module_slug: slug,
       artefact_url: null,
       artefact_note: summary,
-      status: 'artefact_ready',
-      next_action: 'Morgan can see your six answers — ask her to check them.',
+      status: 'checkpoint_passed',
+      checkpoint_passed: true,
+      next_action: null,
     },
     { onConflict: 'student_id,module_slug' }
   )
+
+  await admin.from('course_events').insert({
+    student_id: access.studentId,
+    kind: 'checkpoint_passed',
+    detail: { slug, evidence: 'six scaffold answers recorded', via: 'system' },
+  })
 
   revalidatePath(`/own-your-stack/modules/${slug}`)
   revalidatePath('/own-your-stack/progress')
