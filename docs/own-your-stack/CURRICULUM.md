@@ -14,6 +14,7 @@ That gives, in days rather than weeks:
 
 - the real **minutes per module**, which sets the voice allowance;
 - **where founders actually stall** — almost certainly the harness install and the deploy, not the concepts;
+- **whether the exported code runs outside the builder** — the single fact that decides if Stage 2 is a migration or a rebuild;
 - the **questions the course doesn't answer**, which are the next modules;
 - a **price signal** from someone who has just done it.
 
@@ -23,23 +24,28 @@ The rubric's rule: prove the experience before building the infrastructure. A fi
 
 ---
 
-## 1. The shape: two stages, one course
+## 1. Design assumption: the builder does not pull from the repo
 
-The mistake to avoid is breaking a founder's comfort all at once. He already has a workflow he trusts. The first win is **ownership**, not abandonment.
+**Assume, by default, that the coding platform only writes *out* to GitHub — it does not read the repo back in.** Emergent certainly behaves this way; verify per builder, but design for no-pull.
 
-### Stage 1 — Own the code, keep the platform
+That has a hard consequence, and the course must be honest about it:
 
-He keeps using the builder exactly as he does now. What changes is that the code now lives in **a GitHub repo he owns**, and he has **his own harness** that can read and change that repo.
+> A change made in the repo **does not reach the live app** while the builder is the runtime. It is preparation, not delivery.
 
-- The builder still runs his app. Nothing about his day changes.
-- He gains a second way to change the code: his own assistant, on his own machine, against his own repo.
-- He could stop here and have received something real.
+So there are two possible Stage 1s, and this run has to tell us which one is worth $79:
 
-### Stage 2 — Leave the platform (or start here if he chooses)
+- **Stage 1a — own the source (the default we can promise today).** A true copy of the code in a repo he owns, plus a harness that can read and change it — on branches. His app keeps running on the builder, unchanged. The outcome is **ownership and readiness**, not a live change.
+- **Stage 1b — own the source and run it.** Add a deploy from the repo on a second URL, while the builder still serves production. The outcome is a **working owned copy**. This is only possible if the code runs outside the builder.
 
-Only when he is ready: deploy from his own repo, hold his own secrets and data, move the domain, and run the loop without the builder. A founder who already owns the repo and harness can start at Stage 2.
+Module 2 runs the probe that decides between them. Do not promise 1b before the probe.
 
-**Why this order:** Stage 1 removes the dependency without removing the tool. By the time Stage 2 arrives, the repo and harness are familiar, so the only new thing is the runtime.
+### The stages
+
+**Stage 1 — own the code (≈80 min).** He keeps using the builder exactly as now. He gains a repo he owns, a harness he can drive, and a verified answer to "will this code survive without the builder?"
+
+**Stage 2 — make it live (≈70 min, or start here).** Merge the prepared work onto a `main` he controls, deploy it, move the domain and the data, and stop depending on the builder.
+
+**Why this order:** ownership first, cutover only when he is ready. The builder keeps serving his customers throughout Stage 1; nothing about his day breaks.
 
 ---
 
@@ -47,8 +53,8 @@ Only when he is ready: deploy from his own repo, hold his own secrets and data, 
 
 - **Format:** five sessions, 20–35 minutes each, by voice or typed. Typed is a first-class path — if a session is typed, note it.
 - **Who:** the operator (or a coach agent) asks; Adrian produces the artefact live and pastes/opens it.
-- **Time budget:** Stage 1 is ~75 minutes, Stage 2 ~70, plus a 15-minute debrief — 160 in all. This is the **measurement target** that becomes the product's allowance.
-- **Stopping is allowed.** A founder who completes Stage 1 and stops has a complete outcome, not an abandoned course. Record where he stopped.
+- **Time budget:** Stage 1 is ~80 minutes, Stage 2 ~70, plus a 15-minute debrief — 165 in all. This is the **measurement target** that becomes the product's allowance.
+- **Stopping is allowed.** A founder who completes Stage 1 and stops has a true copy and a working harness. Record where he stopped.
 - **The written record:** one shared document per founder. Each module adds its artefact link and the answers. Adrian keeps it.
 - **No links on the first contact; one question he can answer in a line.**
 
@@ -60,58 +66,61 @@ One message, not a form:
 
 > Which builder are you on (Emergent / Lovable / Base44 / Bolt / other), and does it connect to GitHub today?
 
-Record: builder, whether a repo already exists, whether the builder connects to GitHub, and **which direction the sync runs**. That last fact decides Stage 1's workflow:
+Record: builder, whether a repo already exists, whether the builder connects to GitHub, and **which direction the sync runs**. Verify it; don't assume the answer carries from builder to builder.
 
-| Sync direction | What it means for Stage 1 |
-|---|---|
-| Builder **pulls from** the repo | Best case. The repo is the source of truth; the harness can edit it and the builder picks it up. |
-| Builder **pushes to** the repo (one-way out) | The harness must work on **branches only**; a change to `main` may be overwritten on the builder's next sync. |
-| **Two-way** | Workable, but merges are the risk; branches and PRs from day one. |
-| **None** | Export once, push to a repo, and Stage 1 still works — but the builder and the repo will drift, so Stage 2 arrives sooner. |
+| Sync direction | Default? | What the harness may write | What it means |
+|---|---|---|---|
+| Builder **pushes out** to the repo (one-way) | **Yes — assume this** | **Branches only. Never `main`.** | `main` belongs to the builder. Repo changes don't reach the app. |
+| Builder **pulls from** the repo | No | `main` (the repo is the source of truth) | Best case; the harness's changes can reach the app. |
+| **Two-way** | No | Branches, then PRs | Workable; merges are the risk. |
+| **None** | Sometimes | A repo from an export | Works, but the builder and repo drift, so Stage 2 arrives sooner. |
 
-Find this out before session 1. If he cannot get the source into a repo at all, Stage 1 is manual reconstruction and that is a different course and a different price.
+If he cannot get the source into a repo at all, Stage 1 is manual reconstruction — a different course and a different price. Find that out before session 1.
 
 ---
 
-## 4. Stage 1 — own the code (75 minutes)
+## 4. Stage 1 — own the code (80 minutes)
 
 ### Module 1 — Connect the repo (20 min)
 
-- **Goal:** the code is in a GitHub repo Adrian owns, and the builder still works.
-- **Coach asks:** does the builder connect to GitHub; has he changed anything in the repo yet; what happens to his app if he does.
+- **Goal:** a true copy of the source in a GitHub repo Adrian owns, with the builder still running.
+- **Coach asks:** does the builder connect to GitHub; has he changed anything in the repo yet; what happens to his app when he does.
 - **Artefact:** a repo he owns, connected to the builder (or an export pushed to it).
-- **Checkpoint:** open the repo — the source is there. Then change one line in the repo (a README line is enough) and observe what the builder does: picks it up, overwrites it, or ignores it. **That observation is the deliverable.**
-- **Failure mode:** a one-way push from the builder, so repo edits are clobbered. Not fatal — it just means the harness stays on branches until Stage 2.
+- **Checkpoint:** open the repo — the source is there, not just a build artifact. Record the **sync direction** and the answer to "what does the builder do to a repo change?"
+- **Failure mode:** a one-way push, which is expected. Not a failure — it sets the branch rule.
 
-### Module 2 — Stand up your own harness (30 min)
+### Module 2 — Stand up the harness, and probe (35 min)
 
-- **Goal:** a coding agent on his machine, pointed at his repo, that can read and change it.
+- **Goal:** a coding agent on his machine, pointed at his repo, that can read and change it — **and a verified answer to whether the code runs outside the builder.**
 - **Coach asks:** operating system; whether he has a model key; what he wants it to help with.
 - **Artefact:** the harness installed; one change made **on a branch**, never `main`.
-- **Checkpoint:** the harness answers a question about **his own** repo (e.g. "what does the home page render?"). An answer about another repo fails. The branch exists with the change, and his builder is unaffected.
-- **Why a branch:** it protects him from whichever sync direction Module 1 discovered.
-- **Failure mode:** install and key setup. This is the most likely stall for a non-technical founder; count the minutes and note the exact step.
+- **Checkpoint A:** the harness answers a question about **his own** repo. An answer about another repo fails.
+- **Checkpoint B — the probe:** clone the repo on his machine, install, build, and run it locally. Record one of three outcomes:
+  - **runs** → Stage 1b is possible (a second URL), and Stage 2 is a migration;
+  - **runs with missing env / external services** → note exactly what it depends on; Stage 2 is a migration with a services checklist;
+  - **does not run** → **Stage 2 is a rebuild, not a migration.** This changes the product's promise and must be reported, not worked around.
+- **Failure mode:** install and key setup — the most likely stall for a non-technical founder. Count the minutes and the exact step.
 
 ### Module 3 — Make it safe (25 min)
 
-- **Goal:** the assistant has a repo guide, guardrails, and a rule that it never pushes to `main`.
+- **Goal:** the assistant has a repo guide, guardrails, and a rule that it **never writes `main`** (because the builder owns it until cutover).
 - **Coach asks:** what he is afraid the assistant will break; which files are off-limits.
 - **Artefact:** a repo guide (`CLAUDE.md` / `AGENTS.md`) committed; the branch rule in place.
-- **Checkpoint:** the guide names at least one of **his** off-limits paths — not generic boilerplate.
+- **Checkpoint:** the guide names at least one of **his** off-limits paths, and states that the harness works on branches until Stage 2.
 - **Failure mode:** a guide that would apply to any repo. That is not done.
 
-**Stage 1 exit:** he owns the repo, runs his own harness, and his builder still works. A complete outcome.
+**Stage 1 exit:** he owns a true copy, drives his own harness on branches, and knows whether the code can survive without the builder. **A complete outcome — but not yet a live change.** Do not oversell it.
 
 ---
 
-## 5. Stage 2 — leave the platform (70 minutes, or start here)
+## 5. Stage 2 — make it live (70 minutes, or start here)
 
 ### Module 4 — Work the loop (35 min)
 
-- **Goal:** he can take an idea to merged code without the builder.
-- **Coach asks:** one small real change he wants (a copy tweak, a broken link, a label).
-- **Artefact:** branch → edit → test → review → merge, on that change.
-- **Checkpoint:** the change is in `main`, and he can explain each step back to the coach.
+- **Goal:** he can take an idea to merged code on a `main` he controls.
+- **Coach asks:** one small real change; which prepared branch to bring across.
+- **Artefact:** take ownership of `main`, merge the prepared branch, run it, ship the change.
+- **Checkpoint:** the change is in his `main` and he can explain each step.
 - **Failure mode:** a change the assistant made that he cannot explain — the builder dependency again, one layer down.
 
 ### Module 5 — Own the runtime (35 min)
@@ -122,7 +131,7 @@ Find this out before session 1. If he cannot get the source into a repo at all, 
 - **Checkpoint:** the URL loads from the new deploy, and the rollback is **shown**, not described.
 - **Failure mode:** the domain cutover. Split it into its own session if it runs long; a working deploy on a default URL beats a broken cutover.
 
-**Stage 2 exit:** he can leave the builder. Nothing still depends on it.
+**Stage 2 exit:** the builder is no longer in the path. Nothing depends on it.
 
 ---
 
@@ -138,6 +147,8 @@ Five fields, under two minutes:
 | **Unanswered question** | What the course should have told him and didn't. |
 | **Minutes used + artefact URL** | The measurement and the evidence. |
 
+Plus, from Module 2: **the probe outcome** (runs / runs with dependencies / does not run). It is the most valuable single data point in the run.
+
 Provenance on every answer: `voice` or `text`. An answer with no provenance is a bug, even in a concierge run. These map to `course_sessions`, `course_answers` and `course_events`.
 
 ---
@@ -146,13 +157,13 @@ Provenance on every answer: `voice` or `text`. An answer with no provenance is a
 
 Calibrated as one experienced operator giving candid feedback, not a testimonial:
 
-1. Would you pay $79 for **Stage 1 alone**? What about both stages? What would make it not worth it?
-2. What almost made you quit, and at which module?
-3. What should be removed — which part was filler?
-4. What did you have to figure out yourself that the course should have told you?
+1. Would you pay $79 for **Stage 1** knowing your app doesn't change yet? If not, would a working second URL (Stage 1b) change that?
+2. Would you pay $79 for **both stages**? What would make it not worth it?
+3. What almost made you quit, and at which module?
+4. What should be removed — which part was filler?
 5. Who else do you know on a builder who is stuck the same way?
 
-Question 1 is the pricing question that the two-stage shape creates. Question 5 is the distribution signal: if he cannot name anyone, the distributor thesis for this product is unproven.
+Question 1 is the real price test, because it isolates whether **ownership alone** is worth paying for. Question 5 is the distribution signal: if he cannot name anyone, the distributor thesis is unproven.
 
 ---
 
@@ -160,14 +171,14 @@ Question 1 is the pricing question that the two-stage shape creates. Question 5 
 
 Written before the run, so the run can prove them wrong:
 
-- **H1.** The builder's **sync direction** decides whether Stage 1 is safe. A push-only builder is the real constraint, not the concepts.
-- **H2.** The harness install is where non-technical founders stall.
-- **H3.** Deploy and secrets are the second stall.
-- **H4.** Most founders **stop after Stage 1**. If so, Stage 1 is the product and Stage 2 is the upsell or the later ecosystem.
-- **H5.** The written record is what he values, more than the code.
-- **H6.** Stage 1 alone is worth the $79.
+- **H1.** Builders push to the repo and do not pull. Design for no-pull; a pulling builder is a bonus.
+- **H2.** The exported code **runs outside the builder**. If it does not, Stage 2 is a rebuild and the promise changes. This is the largest risk to the product, and the probe settles it in week one.
+- **H3.** The harness install is where non-technical founders stall.
+- **H4.** Deploy and secrets are the second stall.
+- **H5.** Ownership alone (Stage 1a) is worth $79. If it is not, Stage 1 must include a working second URL (1b) to be sellable.
+- **H6.** Most founders stop after Stage 1. If so, Stage 1 is the product and Stage 2 is the upsell or the later ecosystem.
 
-If H4 fires, the course is three modules, the price holds, and Stage 2 becomes the next product — which is a better business than a five-module course nobody finishes.
+If H5 fails, the course is not sellable as specified — a repo the founder cannot deploy from is insurance, not a product. That is worth knowing before the build.
 
 ---
 
@@ -176,6 +187,7 @@ If H4 fires, the course is three modules, the price holds, and Stage 2 becomes t
 Encode into `content.ts` only when:
 
 - Adrian completed **at least Stage 1** and holds the artefacts;
+- the **probe outcome** is recorded (H2 answered);
 - the real minutes are measured, and the total is inside the 180-minute allowance (or the allowance is revised);
 - the debrief is written down;
 - at least one hypothesis is confirmed or falsified — a run that changed nothing is a run that wasn't read.
@@ -192,6 +204,8 @@ One question, answerable in a line. No link on the first contact.
 
 ---
 
-## 11. Open business question
+## 11. Open business questions
 
-The two-stage shape creates a pricing question the brief does not answer: **is Stage 2 included in the $79, or a separate later purchase?** Including it makes the promise cleaner and costs more voice minutes; making it separate turns Stage 1 into the product and Stage 2 into the start of the ongoing relationship. The debrief question 1 is designed to answer it.
+1. **Stage 1a or 1b?** If ownership alone doesn't sell (H5), Stage 1 must include a self-deploy. That depends on the probe, and on whether a second URL is worth the extra voice minutes.
+2. **Is Stage 2 included in the $79, or a separate later purchase?** Including it makes the promise cleaner and costs more minutes; separating it makes Stage 1 the product and Stage 2 the start of the ongoing relationship.
+3. **What happens if the code does not run outside the builder?** Stage 2 becomes a rebuild. That is a different product (and a different price) and the promise must say so before anyone pays.
