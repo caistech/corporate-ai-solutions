@@ -21,7 +21,7 @@ export async function runCourseTool(
   if (tool === 'get_progress') {
     const { data } = await admin
       .from('course_progress')
-      .select('module_slug, status, checkpoint_passed, artefact_url, next_action')
+      .select('module_slug, status, checkpoint_passed, artefact_url, artefact_note, next_action')
       .eq('student_id', studentId)
 
     const rows = data ?? []
@@ -37,6 +37,7 @@ export async function runCourseTool(
             stage: m.stage,
             passed: Boolean(row?.checkpoint_passed),
             artefact_url: row?.artefact_url ?? null,
+            artefact_note: row?.artefact_note ?? null,
             next_action: row?.next_action ?? null,
           }
         }),
@@ -86,15 +87,16 @@ export async function runCourseTool(
 
     const { data: progress } = await admin
       .from('course_progress')
-      .select('artefact_url')
+      .select('artefact_url, artefact_note')
       .eq('student_id', studentId)
       .eq('module_slug', slug)
       .maybeSingle()
 
-    if (!progress?.artefact_url) {
+    if (!progress?.artefact_url && !progress?.artefact_note) {
       return {
         ok: false,
-        error: 'No link is saved for this session. Ask the student to paste it on the session page first.',
+        error:
+          'Nothing is saved for this session. Ask the student to save the link or the list on the session page first.',
       }
     }
 

@@ -12,7 +12,7 @@ export default async function ProgressPage() {
   if (access.studentId) {
     const { data, error } = await supabaseAdmin()
       .from('course_progress')
-      .select('module_slug, status, artefact_url, checkpoint_passed, next_action')
+      .select('module_slug, status, artefact_url, artefact_note, checkpoint_passed, next_action')
       .eq('student_id', access.studentId)
 
     if (error) console.error('[own-your-stack/progress] read failed:', error.message)
