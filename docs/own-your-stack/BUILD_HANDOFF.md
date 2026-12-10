@@ -8,6 +8,20 @@
 
 ---
 
+## 0. Status — built and live (2026-12-10)
+
+Everything below is now built and deployed. Where the plan and the build disagree, **this section wins**:
+
+- **Six sessions, live** at `/own-your-stack`. The first is the **scaffold inventory**: six standard questions (sign-in, database, file storage, environment variables, deploy, domain), each ticked **The builder** or **Me**. The answers are six `course_answers` rows, read by the coach through `get_scaffold_inventory`.
+- **Morgan sits at the top of the page, full-width** — the Kira shape — with the session content beneath her, not a side panel.
+- **The text coach is real.** `/api/own-your-stack/chat` runs the same course prompt and tools server-side through Anthropic; `pass_checkpoint` refuses unless an artefact (link or list) is already saved. The widget's fallback and the "Or type to Morgan" thread both use it.
+- **Sign-in lands on `/own-your-stack/modules`.** Settings, sign-out, the Stage 2 lock and the mobile fixes are live.
+- **The buy path is advisor-led now.** Both CTAs name the product and land on a product-aware `/contact` that states the product, stage and price. **Direct GBTA checkout is the next build**, at price parity.
+- **The distributor portal and Stripe Connect code are built** (#46). The **setup is deferred**: Connect enabled on the CAS account, the Connect webhook + `STRIPE_CONNECT_WEBHOOK_SECRET`, and Stripe Tax on each distributor's account.
+- **Remaining hardening:** the landing clarifier and the in-course coach currently share one public agent ID; the authenticated, signed-URL coach with server-side memory is the step that closes that gap.
+
+---
+
 ## 1. What the product is
 
 A one-off **transition** product for a founder whose builder platform has become friction:
@@ -52,18 +66,19 @@ Not a subscription. An ongoing-relationship ecosystem is a later, separate produ
 
 ## 3. Curriculum — author this before Phase 1
 
-**Run it concierge first.** `CURRICULUM.md` is the runbook: five sessions by hand with Adrian, the per-session capture, the debrief and the hypotheses. It measures the real minutes and produces the feedback without building anything. Encode into `content.ts` only after that run — and only if it changed something.
+**As built, the content lives in `content.ts`.** `CURRICULUM.md` is the runbook that validated it and that tunes wave two. Six sessions, in order:
 
-**Stage 1 — own the code, keep the platform (≈80 min):**
+**Stage 1 — own the code, keep the platform:**
 
-1. **Connect the repo.** A GitHub repo the founder owns carries a true copy of the source; the builder keeps working. Record the sync direction — **assume the builder pushes out and does not pull**.
-2. **Stand up the harness, and probe.** A coding agent on his machine, pointed at his repo; one change on a branch. Then **probe whether the code runs outside the builder** (clone, install, build, run locally). The outcome decides whether Stage 2 is a migration or a rebuild — record it.
-3. **Make it safe.** Repo guide, guardrails, and a rule that the harness **never writes `main`** — the builder owns `main` until cutover.
+1. **Inventory the scaffold.** Six standard pieces — sign-in, database, file storage, environment variables, deploy, domain — each marked **the builder's** or **the founder's**. This is the checklist in the app; it is what makes Stage 2 legible.
+2. **Connect the repo.** A GitHub repo the founder owns carries a true copy of the source; the builder keeps working. Record the sync direction — **assume the builder pushes out and does not pull**.
+3. **Stand up the harness, and probe.** A coding agent on his machine, pointed at his repo; one change on a branch. Then **probe whether the code runs outside the builder** (clone, install, build, run locally). The outcome decides whether Stage 2 is a migration or a rebuild — record it.
+4. **Make it safe.** Repo guide, guardrails, and a rule that the harness **never writes `main`** — the builder owns `main` until cutover.
 
-**Stage 2 — make it live (≈70 min, or start here):**
+**Stage 2 — make it live (or start here):**
 
-4. **Work the loop.** Take ownership of `main`, merge the prepared branch, test, review, ship.
-5. **Own the runtime.** Deploy target, secrets, data, domain cutover, rollback.
+5. **Work the loop.** Take ownership of `main`, merge the prepared branch, test, review, ship.
+6. **Own the runtime.** Deploy target, secrets, data, domain cutover, rollback.
 
 Because the default builder does not pull, the harness works on branches and its work is **preparation** until Stage 2. If a builder is found that pulls from the repo, the harness may write `main` and Stage 1 is stronger — verify, don't assume.
 
@@ -150,8 +165,10 @@ Also confirmed against the installed package types: `avatarUrl`, `coachName`, `t
 
 **Agent and mount — the landing page is not the course.**
 
-- **Two agents, not one.** `OWN_YOUR_STACK_AGENT_ID` (`agent_6701m9epkn7df9s99czp3vczgpzh`, provisioned 2026-12-10) is the **public landing clarifier**: 600s, no tools, no memory, a public ID by design. It must **not** be the in-course coach — anyone can read that ID from the bundle and talk to it. The course gets a **separate, authenticated coach**: 1200s, the client tools, memory scoped by student, and access resolved server-side via `getSignedUrl`. Prefer `ensureUserAgent` per student; a shared coach agent is acceptable only if signed-URL access gates it.
-- **Same widget, different placement.** The landing page embeds `VoiceWidget` in one section. The course mounts `CourseVoiceProvider` in `src/app/own-your-stack/layout.tsx` as a **persistent panel beside the module** (`inline` or `sidebar`), so the coach is reachable from every page and the conversation survives navigation. The widget owns its connection and exposes no session handle — a page-level mount dies on navigation.
+- **Two agents, not one — the target.** `OWN_YOUR_STACK_AGENT_ID` (`agent_6701m9epkn7df9s99czp3vczgpzh`, provisioned 2026-12-10) is the **public landing clarifier**. The target is a **separate, authenticated coach**: 1200s, the client tools, memory scoped by student, and access resolved server-side via `getSignedUrl`. Prefer `ensureUserAgent` per student. **Current status:** the landing and the course share this one public agent ID; the signed-URL coach is the remaining hardening step.
+- **Same widget, different placement.** The landing page embeds `VoiceWidget` in one section. The course mounts `CourseVoiceProvider` in the course layout at the **top of the page, full-width** — the Kira shape — so the coach is the focal point of every session, not an accessory, and the conversation survives navigation. The widget owns its connection and exposes no session handle; a page-level mount dies on navigation.
+- **The text coach is live.** `/api/own-your-stack/chat` runs the same course prompt and tools server-side through Anthropic, with the student resolved from the cookie. `pass_checkpoint` refuses unless a link or list is already saved, so it cannot be talked past. The widget's fallback and the "Or type to Morgan" thread both use it.
+- **Tools on the agent:** `get_progress`, `get_module`, `next_module`, `get_scaffold_inventory`, `record_answer`, `pass_checkpoint` — six, provisioned via `scripts/provision-own-your-stack-tools.ts` and shared with the text coach through one executor.
 - **Persona:** Morgan for beta (CAS canonical voice and avatar); Aria later as a branded config. Same engine, different prompt and tools.
 - **The agent leads; the page is a workspace.** The coach conducts the intake ("what builder are you using?", "have you used GitHub?", "Mac or Windows?", "have you used a terminal?") and then drives every step: say the action in plain words, wait for the result, check it, move on. The module page is not a textbook — it shows where they are, the one next action, and the artefact once it exists. If the user is stuck, the coach offers to do it with them or to take the simplest path; it never dead-ends them. **The coach never announces a duration or a countdown** — the allowance is a safety cap with a spoken wrap-up and a resume, not a deadline, and no founder-facing surface shows a minute count.
 - **Chrome changes inside the course.** The landing page is public marketing and keeps the CAS header/footer. Every authenticated course route carries the course's own nav — modules, progress, Settings, Sign Out (`PRODUCT_STANDARDS` §4) — and the marketing voice agent stays suppressed there.
@@ -320,7 +337,7 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 ## 10. Business framing
 
 - **One-off, not recurring.** $79 retail, 50/50. No subscription, no billing spine in the app.
-- **Distributor-led from day one.** PreLabz owns the founder relationship and the storefront conversation; CAS runs the platform and sets the price. This is Rule 15's shape — the distributor already acts for the founders and holds the relationship.
+- **Two channels, one price.** **Advisor-led now:** the CTAs name the product and land on a product-aware `/contact`; PreLabz (and later others) holds the founder relationship and takes the 50% share. **Direct (GBTA) next:** a public checkout on the platform Stripe account, a platform webhook, and entitlements with the direct channel; GBTA is then the merchant of record and carries global tax (or uses an MoR). **Price parity is the constraint** — a direct price below a partner's kills the partner channel. Record the direct channel as a deliberate amendment to Rule 15 in `BUSINESS_MODEL.md`; GBTA is the direct channel, not a "distributor" in Rule 15's sense.
 - **The ecosystem is later.** Any ongoing-relationship product is a separate build, seeded by this course's dataset. Do not build it now (`THIN_MVP_RUBRIC`: full experience, zero scale infrastructure).
 - **Cost envelope.** Voice runs on our ElevenLabs key (~7.7c/min, billed on connected time). With the fixed application fee, CAS receives $39.50 (Own) and $49.50 (Control) on the ex-tax amount, before Connect fees and FX; PreLabz bears the processing fee as merchant. A ~90-minute allowance per purchase costs ~$7 in voice plus ~$2.5 in inference, so each stage holds ~60%+ contribution; a founder who buys both produces ~$89 to CAS against ~$13 of voice. The allowance is a hard cap per purchase (warn 80%, block 100%, R14).
 - **Price display.** From the currency record, with its tax qualifier. Never a literal.
@@ -337,6 +354,8 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 ---
 
 ## 12. Build order
+
+**Built 2026-12-10:** Phase 1 (a and b) is done. The course, the text coach, the distributor portal and the Stripe Connect code are live. Remaining: the **Stripe setup** (Connect enabled, the Connect webhook + secret, Stripe Tax per distributor), the **direct GBTA checkout**, emails, and the **signed-URL coach**.
 
 **Phase 0 — decisions and prerequisites (operator):** GST basis; settlement currency; enable Stripe Connect; author the curriculum (§3).
 
@@ -360,6 +379,11 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 
 ## 13. Acceptance checks
 
+- **Sign-in lands on `/own-your-stack/modules`**, and the signed-in badge carries a direct "Go to your course" link.
+- **Session 1 is six rows, each ticked The builder / Me**; all six are stored as `course_answers` and read by the coach via `get_scaffold_inventory`.
+- **The text coach answers without a microphone**, and `pass_checkpoint` refuses unless a link or list is already saved.
+- **Morgan sits at the top of the page, full-width** — the session content beneath her.
+- **No horizontal clipping at 375px** on the course pages or the landing voice section.
 - A founder who has **never used GitHub** completes Stage 1 guided entirely by the coach — no documentation to read, no assumed vocabulary.
 - The coach asks the intake questions before the first action: builder, GitHub account, operating system, terminal experience.
 - No term (repo, commit, branch, pull request, merge, CI, DNS) is used without a plain-language gloss at first use.
@@ -390,15 +414,13 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 
 1. **PreLabz confirms it will carry tax registration and remittance as merchant of record.** If not, switch to destination charges and CAS becomes merchant.
 2. Tax display — "$79 + tax" (B2B) vs "$79 incl tax" (consumer-compliant in EU/UK/AU). Under a fixed fee, inclusive pricing in a high-VAT country falls on PreLabz. Counsel before the first paid seat.
-3. FX — USD charge; each party accepts its own conversion cost (agreed 2026-12-10).
-4. Fee parity — a fixed 3950c gives CAS ~$39.50 against PreLabz's ~$37.82 after processing. Adjust to 50% of after-fee if parity is wanted.
-5. Stage 2 routing — always through the same distributor (recommended; keeps Rule 15), or sold direct at some point?
-6. Stage 1a vs 1b — if ownership alone does not sell, Stage 1 must include a working self-deploy on a second URL. The probe decides whether that is possible.
-7. If the exported code does not run outside the builder, Stage 2 is a rebuild — a different product and a different price. The promise must say so before anyone pays.
-5. Dedicated agent now, or fall back to the coach agent for beta?
-6. Persona: Morgan now, Aria later — confirm.
-7. Curriculum authored against Adrian's actual stack (Phase 0).
-8. Distributor share fixed at 50%, or per-distributor?
+3. **Direct channel — decided 2026-12-10:** advisor-led now, direct GBTA next. Price parity with partners; record the amendment in `BUSINESS_MODEL.md`. GBTA is the direct channel, not a distributor in Rule 15's sense.
+4. **Stripe setup — deferred:** Connect enabled on the CAS account, the Connect webhook + `STRIPE_CONNECT_WEBHOOK_SECRET`, and Stripe Tax on each distributor's account.
+5. **Signed-URL coach** — the landing and the course currently share one public agent ID; the authenticated coach with server-side memory closes that gap.
+6. **Fee parity** — a fixed 3950c gives CAS ~$39.50 against PreLabz's ~$37.82 after processing. Adjust to 50% of after-fee if parity is wanted.
+7. **Stage 1a vs 1b** — if ownership alone does not sell, Stage 1 must include a working self-deploy on a second URL. The probe decides whether that is possible.
+8. **Rebuild risk** — if the exported code does not run outside the builder, Stage 2 is a rebuild: a different product and a different price. The promise must say so before anyone pays.
+9. **Distributor share** — fixed at 50%, or per-distributor?
 
 ---
 
