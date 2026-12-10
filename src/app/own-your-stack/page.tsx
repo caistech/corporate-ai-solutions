@@ -236,8 +236,8 @@ export default function OwnYourStackPage() {
                 Your builder still runs your app. Changes you make stay on a branch until Stage 2.
               </p>
               <div className="mt-6">
-                <Button href="/contact" variant="secondary" fullWidth>
-                  Start with Stage 1
+                <Button href="/contact?product=own" variant="secondary" fullWidth>
+                  Talk about Stage 1
                 </Button>
               </div>
             </div>
@@ -266,8 +266,8 @@ export default function OwnYourStackPage() {
                 You can start here if you already own the repo and run a harness.
               </p>
               <div className="mt-6">
-                <Button href="/contact" fullWidth>
-                  Add Control Your Stack
+                <Button href="/contact?product=control" fullWidth>
+                  Talk about Stage 2
                 </Button>
               </div>
             </div>

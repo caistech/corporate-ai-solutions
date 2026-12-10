@@ -16,18 +16,27 @@ import { SITE, FOUNDER } from '@/lib/constants'
 export default function ContactPage({
   searchParams,
 }: {
-  searchParams: { type?: string; plan?: string; waitlist?: string }
+  searchParams: { type?: string; plan?: string; waitlist?: string; product?: string }
 }) {
   const type = searchParams.type || 'general'
-  const { plan, waitlist } = searchParams
+  const { plan, waitlist, product } = searchParams
 
   const title = (() => {
+    if (product === 'own') return 'Own Your Stack — Stage 1'
+    if (product === 'control') return 'Control Your Stack — Stage 2'
     if (type === 'investor') return 'Investor Inquiry'
     if (type === 'referral') return 'Referral'
     if (plan) return `Subscribe to ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`
     if (waitlist) return `Join Waitlist for ${waitlist}`
     return 'Get in Touch'
   })()
+
+  const productLine =
+    product === 'own'
+      ? 'Stage 1 is USD $79 + tax: you own the code and your own coding harness while your builder keeps running your app. Tell us where you are and we will get you started.'
+      : product === 'control'
+        ? 'Stage 2 is USD $99 + tax: the cutover — deploy from your repo, move the domain and the data, and leave the builder. Tell us where you are and we will get you started.'
+        : null
 
   // Every one of these measured 327x24. The phone number in particular is what someone on a mobile
   // reaches for first, so all four are now 44px.
@@ -42,7 +51,7 @@ export default function ContactPage({
           <p className="text-accent font-medium mb-4">Contact</p>
           <h1 className="mb-6">{title}</h1>
           <p className="text-xl text-gray-light mb-8">
-            Let&apos;s talk about how we can work together.
+            {productLine ?? "Let's talk about how we can work together."}
           </p>
 
           <div className="inline-flex flex-col sm:flex-row gap-4 justify-center">
