@@ -64,6 +64,16 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // The course's authenticated routes. Gate them HERE, not in the layout: a redirect thrown in a
+  // nested layout is delivered as a meta refresh after the page shell has already rendered (200
+  // with content, then a 1-second jump), which is not a gate. Middleware runs before any render.
+  const isCourse = pathname.startsWith('/own-your-stack/modules') || pathname.startsWith('/own-your-stack/progress')
+  if (isCourse && !user) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/own-your-stack/signin'
+    return NextResponse.redirect(url)
+  }
+
   const isLogin = pathname === '/pipeline/login'
   const isAdminLogin = pathname === '/admin/login'
   const isCallback = pathname.startsWith('/pipeline/auth/')
@@ -130,5 +140,12 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/pipeline/:path*', '/admin/:path*', '/portfolio-admin/:path*', '/api/methodology/:path*'],
+  matcher: [
+    '/pipeline/:path*',
+    '/admin/:path*',
+    '/portfolio-admin/:path*',
+    '/api/methodology/:path*',
+    '/own-your-stack/modules/:path*',
+    '/own-your-stack/progress/:path*',
+  ],
 }
