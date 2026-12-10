@@ -10,6 +10,7 @@ import {
   Globe,
   KeyRound,
   Laptop,
+  RefreshCw,
   ShieldCheck,
   Users,
 } from 'lucide-react'
@@ -51,6 +52,11 @@ const pains = [
     title: 'You do not know what it is doing for you',
     body: 'The builder set up the sign-in, the database, the file storage, the deploy and the domain. You never had to learn what they were, so you will not notice them until they are gone.',
   },
+  {
+    icon: RefreshCw,
+    title: 'Switching builders feels like progress',
+    body: 'Bolt to Base44 to Lovable — each one feels like a fresh start and turns out to be the same decision in a new wrapper.',
+  },
 ]
 
 const included = [
@@ -80,12 +86,22 @@ export default function OwnYourStackPage() {
           <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-2 text-sm text-accent">
             Beta cohort · testing seats free
           </span>
-          <h1 className="mt-6">Own your code, without leaving the tool you already know.</h1>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-light sm:text-xl">
-            A six-session programme for founders on Emergent, Lovable, Base44 and Bolt. Stage 1 puts
-            your source in a repo you own — the folder of your code that lives on GitHub — and stands
-            up your own coding harness: an AI assistant on your own computer that can edit that code.
-            Your builder keeps running your app. Stage 2 is yours when you are ready to leave.
+          <h1 className="mt-6">
+            Upgrade, buy credits, or stop?
+            <span className="mt-3 block text-2xl font-medium text-gray-light sm:text-3xl">
+              The code is not yours either.
+            </span>
+          </h1>
+          <p className="mt-6 max-w-3xl text-xl font-medium sm:text-2xl">
+            Own your code, without leaving the tool you already know.
+          </p>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-gray-light sm:text-xl">
+            You are mid-build, the meter runs out, and the builder asks you to choose — while the
+            code stays theirs. A six-session programme for founders on Emergent, Lovable, Base44 and
+            Bolt. Stage 1 puts your source in a repo you own — the folder of your code that lives on
+            GitHub — and stands up your own coding harness: an AI assistant on your own computer that
+            can edit that code. Your builder keeps running your app. Stage 2 is yours when you are
+            ready to leave.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button href="#talk" size="lg">
