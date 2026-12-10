@@ -72,7 +72,8 @@ export const COURSE_MODULES: CourseModule[] = [
     slug: 'stand-up-your-harness',
     stage: 1,
     name: 'Stand up your harness',
-    artefactKind: 'link',
+    // The evidence here is text — the assistant's answer, and whether the app started — not a URL.
+    artefactKind: 'note',
     goal:
       'A coding assistant on your own computer, pointed at your repo — and a verified answer on whether the code runs outside the builder.',
     youDo:
