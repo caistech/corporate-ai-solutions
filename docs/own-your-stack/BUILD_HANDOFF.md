@@ -37,6 +37,8 @@ A one-off **transition** product for a founder whose builder platform has become
 
 ## 3. Curriculum — author this before Phase 1
 
+**Run it concierge first.** `CURRICULUM.md` is the runbook: five sessions by hand with Adrian, the per-session capture, the debrief and the hypotheses. It measures the real minutes and produces the feedback without building anything. Encode into `content.ts` only after that run — and only if it changed something.
+
 The five modules:
 
 1. **Get the code out.** Export from the builder; make GitHub the source of truth; first PR.
