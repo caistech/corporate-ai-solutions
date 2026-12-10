@@ -130,10 +130,10 @@ export default async function ModulePage({ params }: { params: { slug: string } 
         </section>
       ) : (
         <section>
-          <h2 className="text-lg">{isNote ? 'Your list' : 'Your link'}</h2>
+          <h2 className="text-lg">{isNote ? 'Your notes' : 'Your link'}</h2>
           <p className="mt-2 text-sm text-gray-light">
             {isNote
-              ? 'Write what you produced. Morgan reads this when you talk to her; it is what she checks against.'
+              ? 'Write what you found — the answer, whether it worked, and any error. Morgan reads this when you talk to her; it is what she checks against.'
               : 'Paste the link to what you produced — the repo, the branch, the pull request, the live URL. Morgan checks it when you next talk to her; this link is what she looks at.'}
           </p>
 
@@ -141,12 +141,15 @@ export default async function ModulePage({ params }: { params: { slug: string } 
             <input type="hidden" name="slug" value={mod.slug} />
             {isNote ? (
               <label className="block">
-                <span className="text-sm text-gray-light">What you produced</span>
+                <span className="text-sm text-gray-light">What you found</span>
                 <textarea
                   name="artefact_note"
                   required
                   rows={6}
                   defaultValue={artefactNote ?? ''}
+                  placeholder={
+                    'The assistant said: …\nThe app started: yes / no\nThe first error (if any): …'
+                  }
                   className="mt-1 w-full rounded-lg border border-gray-border bg-black px-3 py-2 text-base text-white outline-none focus:border-accent"
                 />
               </label>
@@ -164,7 +167,7 @@ export default async function ModulePage({ params }: { params: { slug: string } 
               </label>
             )}
             <SubmitButton pendingLabel="Saving…">
-              {isNote ? 'Save your list' : 'Save your link'}
+              {isNote ? 'Save your notes' : 'Save your link'}
             </SubmitButton>
           </form>
 
