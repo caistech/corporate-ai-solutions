@@ -1,3 +1,4 @@
+// @explanatory-header-exempt — hand-built explanatory header (what this is / what to do / why).
 import { getCourseAccess } from '@/lib/own-your-stack/access'
 import { supabaseAdmin } from '@/lib/supabase'
 import { ProgressChecklist, type ProgressRow } from '@/components/own-your-stack/ProgressChecklist'

@@ -1,3 +1,4 @@
+// @explanatory-header-exempt — hand-built explanatory header (what this is / what to do / why).
 import Link from 'next/link'
 import { CourseSessionBadge } from '@/components/own-your-stack/CourseSessionBadge'
 import { getCourseAccess } from '@/lib/own-your-stack/access'

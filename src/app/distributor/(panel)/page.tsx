@@ -1,3 +1,4 @@
+// @explanatory-header-exempt — hand-built explanatory header (what this is / what to do / why).
 import { getDistributorForCurrentUser } from '@/lib/distributor/auth'
 import { readAccountStatus, retrieveCheckoutUrl } from '@/lib/distributor/connect'
 import { supabaseAdmin } from '@/lib/supabase'

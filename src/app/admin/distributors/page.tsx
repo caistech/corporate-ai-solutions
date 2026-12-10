@@ -1,3 +1,4 @@
+// @explanatory-header-exempt — hand-built explanatory header (what this is / what to do / why).
 import { supabaseAdmin } from '@/lib/supabase'
 import { InviteDistributorForm } from './InviteDistributorForm'
 

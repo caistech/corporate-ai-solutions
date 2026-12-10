@@ -1,3 +1,4 @@
+// @explanatory-header-exempt — hand-built explanatory header (what this is / what to do / why).
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getCourseAccess } from '@/lib/own-your-stack/access'
