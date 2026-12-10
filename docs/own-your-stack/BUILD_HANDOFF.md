@@ -14,7 +14,11 @@ A one-off **transition** product for a founder whose builder platform has become
 
 > *You're on this platform. It was great to start. It is now creating friction — buy this and get on your own stack.*
 
-**Promise:** in five modules you own the repo, the harness and the deploy — and you can change your own code without re-prompting a builder.
+**Promise, in two stages:**
+- **Stage 1 — own the code, keep the platform.** You own the GitHub repo and run your own harness, while your builder keeps working exactly as it does now. A complete win on its own.
+- **Stage 2 — leave the platform (or start here if you choose).** You own the runtime — deploy, secrets, data, domain — and nothing still depends on the builder.
+
+Five modules in all. The order is deliberate: ownership first, abandonment only when the founder is ready. Don't break his comfort in one go.
 
 **Who it is for:** a founder with customers, a domain or contracts on a builder (Emergent, Lovable, Base44, Bolt) who has hit the ceiling — one-way exports, credits, no PR review, locked secrets, no data portability.
 
@@ -39,13 +43,18 @@ A one-off **transition** product for a founder whose builder platform has become
 
 **Run it concierge first.** `CURRICULUM.md` is the runbook: five sessions by hand with Adrian, the per-session capture, the debrief and the hypotheses. It measures the real minutes and produces the feedback without building anything. Encode into `content.ts` only after that run — and only if it changed something.
 
-The five modules:
+**Stage 1 — own the code, keep the platform (≈75 min):**
 
-1. **Get the code out.** Export from the builder; make GitHub the source of truth; first PR.
-2. **Own the environment.** Local repo, harness install, accounts, model config (Claude primary, backup model).
-3. **Make the assistant safe.** Repo guide, permission guardrails, branch/PR workflow, "never push to main".
+1. **Connect the repo.** The builder connects to a GitHub repo the founder owns; establish which direction the sync runs. The builder keeps working.
+2. **Stand up the harness.** A coding agent on his machine, pointed at his repo; one change on a branch, never `main`.
+3. **Make it safe.** Repo guide, guardrails, "never push to main" — safety belongs with the harness, not with leaving.
+
+**Stage 2 — leave the platform (≈70 min, or start here):**
+
 4. **Work the loop.** Branch → edit → test → review → merge; CI as the gate.
 5. **Own the runtime.** Deploy target, secrets, data, domain cutover, rollback.
+
+The sync direction discovered in module 1 decides the Stage 1 workflow: a builder that pulls from the repo lets the harness edit `main`; a push-only builder means branches until Stage 2.
 
 Each module must define, in `content.ts`:
 
@@ -137,7 +146,7 @@ Also confirmed against the installed package types: `avatarUrl`, `coachName`, `t
 | `course_students` | user id, platform, stack, cohort, status |
 | `course_sessions` | conversation id, agent, stage, duration, outcome |
 | `course_answers` | field, value, provenance (`voice`/`text`), confidence, asked_at |
-| `course_progress` | module state: started, artefact link, checkpoint passed, next action |
+| `course_progress` | stage (1 = own the code, 2 = leave the platform), module state: started, artefact link, checkpoint passed, next action |
 | `course_events` | drop-off, questions asked, blockers named |
 | `course_distributors` | name, owner_user_id, contact, `stripe_account_id`, `charges_enabled`, `payouts_enabled`, `share_bps`, status |
 | `course_entitlements` | the commercial seat + settlement ledger (below) |
@@ -337,6 +346,7 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 - **Distributor invites a founder → the founder pays → the charge is created on the distributor's account, the 50% application fee posts to the platform, the receipt names PreLabz → the entitlement activates → the founder reaches the course.**
 - **The operator never touches the founder.**
 - A distributor sees only their own seats; another distributor's seats are invisible.
+- A founder who completes Stage 1 and stops holds a repo and a working harness, with the builder still operating — a complete outcome, not an abandoned course.
 - A founder with no active entitlement cannot reach `/own-your-stack/progress`.
 - A refund reverses both halves and revokes access.
 - Tax is computed on PreLabz's account and never appears in the platform's application fee.
@@ -352,6 +362,7 @@ New code: the course routes, the distributor portal, the operator page, the `cou
 2. Tax display — "$79 + tax" (B2B) vs "$79 incl tax" (consumer-compliant in EU/UK/AU). Under a fixed fee, inclusive pricing in a high-VAT country falls on PreLabz. Counsel before the first paid seat.
 3. FX — USD charge; each party accepts its own conversion cost (agreed 2026-12-10).
 4. Fee parity — a fixed 3950c gives CAS ~$39.50 against PreLabz's ~$37.82 after processing. Adjust to 50% of after-fee if parity is wanted.
+5. Stage 2 pricing — included in the $79, or a separate later purchase? The two-stage shape makes Stage 1 a complete outcome, which is a pricing question as well as a product one.
 5. Dedicated agent now, or fall back to the coach agent for beta?
 6. Persona: Morgan now, Aria later — confirm.
 7. Curriculum authored against Adrian's actual stack (Phase 0).
