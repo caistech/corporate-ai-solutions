@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, BookOpen, Settings, LayoutGrid, Star, CreditCard, LayoutDashboard, Users } from 'lucide-react'
+import { Menu, X, BookOpen, Settings, LayoutGrid, Star, CreditCard, LayoutDashboard, Users, Activity } from 'lucide-react'
 import { AdminSignOut } from './AdminSignOut'
 
 const NAV_ITEMS = [
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: '/admin/pipeline', label: 'Products', icon: LayoutGrid },
   { href: '/admin/reference/methodology', label: 'Reference', icon: BookOpen },
   { href: '/admin/ops', label: 'Cost', icon: CreditCard },
+  { href: '/admin/monitoring', label: 'Monitoring', icon: Activity },
   { href: '/admin/reviews', label: 'Reviews', icon: Star },
   { href: '/admin/distributors', label: 'Distributors', icon: Users },
 ] as const
