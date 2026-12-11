@@ -7,6 +7,7 @@ import { VoiceAgent } from '@/components/voice/VoiceAgent'
 import { SiteChrome } from '@/components/layout/SiteChrome'
 import { SiteSayFix } from '@/components/layout/SiteSayFix'
 import { NAV_ITEMS, FOOTER_LINKS } from '@/lib/constants'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import '@/styles/globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -67,6 +68,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
           <VoiceAgent />
         </SiteChrome>
+        {/* Real-user Core Web Vitals. The synthetic probes on /admin/monitoring answer "is it up and
+            how fast from outside"; this answers "how fast was it for the person who used it". */}
+        <SpeedInsights />
       </body>
     </html>
   )
