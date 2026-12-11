@@ -8,6 +8,8 @@ export const metadata = { title: 'Monitoring' }
 interface TargetRow {
   slug: string
   url: string
+  deploy_sha: string | null
+  deployed_at: string | null
 }
 
 interface EventRow {
@@ -27,6 +29,8 @@ interface SiteCard {
   uptimePct: number | null
   p50: number | null
   p95: number | null
+  deploySha: string | null
+  deployedAt: string | null
 }
 
 const WINDOW_MS = 24 * 60 * 60 * 1000
@@ -55,7 +59,11 @@ export default async function MonitoringPage() {
   const since = new Date(Date.now() - WINDOW_MS).toISOString()
 
   const [{ data: targets, error: targetError }, { data: events, error: eventError }] = await Promise.all([
-    db.from('site_probe_targets').select('slug, url').eq('enabled', true).order('slug', { ascending: true }),
+    db
+      .from('site_probe_targets')
+      .select('slug, url, deploy_sha, deployed_at')
+      .eq('enabled', true)
+      .order('slug', { ascending: true }),
     db
       .from('site_probe_events')
       .select('slug, ok, http_status, latency_ms, checked_at, symptom')
@@ -90,6 +98,8 @@ export default async function MonitoringPage() {
       uptimePct: rows.length === 0 ? null : Math.round((up / rows.length) * 1000) / 10,
       p50: percentile(latencies, 50),
       p95: percentile(latencies, 95),
+      deploySha: target.deploy_sha,
+      deployedAt: target.deployed_at,
     }
   })
 
@@ -180,6 +190,11 @@ export default async function MonitoringPage() {
                   {card.latest
                     ? `Checked ${relativeTime(card.latest.checked_at)} · ${card.samples} probe${card.samples === 1 ? '' : 's'} in 24h`
                     : 'No probe yet — the first run is within ten minutes of deploy.'}
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  {card.deploySha
+                    ? `Deployed ${card.deploySha.slice(0, 7)}${card.deployedAt ? ` · ${relativeTime(card.deployedAt)}` : ''}`
+                    : 'Deployed build not tracked for this site'}
                 </p>
               </div>
             )

@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { runSiteProbes } from '@/lib/ops/site-probes'
+import { refreshSiteDeployments } from '@/lib/ops/site-deploys'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
@@ -28,8 +29,12 @@ export async function POST(request: NextRequest) {
   }
   try {
     console.log('[cron/site-probes] starting run')
-    const result = await runSiteProbes(getDbClient())
-    return NextResponse.json({ success: true, ...result })
+    const db = getDbClient()
+    const result = await runSiteProbes(db)
+    // Which build is live, for the projects we can address. Separate from uptime on purpose: a
+    // deploy refresh failure must never turn a healthy site's probe into a failure.
+    const deployments = await refreshSiteDeployments(db)
+    return NextResponse.json({ success: true, ...result, deployments })
   } catch (error) {
     console.error('[cron/site-probes] fatal error:', error)
     return NextResponse.json({ error: 'Probe run failed' }, { status: 500 })
