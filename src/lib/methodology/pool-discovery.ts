@@ -16,6 +16,7 @@
 // Pure helpers (queries / prompts / parsers) are exported + unit-tested; the orchestration takes
 // injectable {search, complete} deps so it's testable without network or keys.
 
+import { ANTHROPIC_MODEL, noThinking } from '@/lib/ai/anthropic-model'
 import { braveWebSearch, type BraveSearchResult } from '@caistech/brave-search'
 
 export type PoolKind = 'distributor' | 'end-user'
@@ -51,7 +52,6 @@ export interface PoolDiscoveryDeps {
 }
 
 const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages'
-const MODEL = 'claude-sonnet-4-5'
 
 const KIND_LABEL: Record<PoolKind, string> = {
   distributor:
@@ -206,7 +206,7 @@ async function defaultComplete(prompt: string): Promise<string> {
       'anthropic-version': '2023-06-01',
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1024, messages: [{ role: 'user', content: prompt }] }),
+    body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 1024, ...noThinking('medium'), messages: [{ role: 'user', content: prompt }] }),
     signal: AbortSignal.timeout(45_000),
   })
   if (!r.ok) {
