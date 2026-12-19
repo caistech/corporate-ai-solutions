@@ -96,8 +96,8 @@ export interface ProposerDeps {
   judge?: (prompt: string) => Promise<string>
 }
 
+import { ANTHROPIC_MODEL, noThinking } from '@/lib/ai/anthropic-model'
 const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages'
-const MODEL = 'claude-sonnet-4-5'
 
 // pain/gap come from the end-user stream; onsell/reach from the distributor stream.
 const EVIDENCE_KEYS: DimensionKey[] = ['pain', 'gap', 'onsell', 'reach']
@@ -229,7 +229,7 @@ async function defaultJudge(prompt: string): Promise<string> {
       'anthropic-version': '2023-06-01',
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1024, messages: [{ role: 'user', content: prompt }] }),
+    body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 1024, ...noThinking('medium'), messages: [{ role: 'user', content: prompt }] }),
     signal: AbortSignal.timeout(45_000),
   })
   if (!r.ok) {

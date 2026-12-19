@@ -37,8 +37,8 @@ export interface ClassifyOutput {
   reasoning: string
 }
 
+import { ANTHROPIC_MODEL, noThinking } from '@/lib/ai/anthropic-model'
 const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages'
-const MODEL = 'claude-sonnet-4-5'
 
 function buildPrompt(input: ClassifyInput): string {
   const questionsBlock = input.questions
@@ -147,8 +147,9 @@ export async function classifyResponse(input: ClassifyInput): Promise<ClassifyOu
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      model: MODEL,
+      model: ANTHROPIC_MODEL,
       max_tokens: 1024,
+      ...noThinking('low'),
       messages: [{ role: 'user', content: prompt }],
     }),
     signal: AbortSignal.timeout(45_000),
