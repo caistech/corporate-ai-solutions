@@ -63,6 +63,12 @@ const CallSchema = z.object({
   sessionId: z.string().max(120).nullish(),
   requestId: z.string().max(120).nullish(),
   userRef: z.string().max(120).nullish(),
+  // Model-router route provenance (Slice 3b). Validated loosely here — recordCalls normalises the
+  // decision id to a UUID (or null) and falls back to the metadata mirror, so one malformed value
+  // cannot reject the whole batch.
+  routeDecisionId: z.string().max(80).nullish(),
+  policyVersion: z.string().max(80).nullish(),
+  evidenceVersion: z.string().max(120).nullish(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 })
 
