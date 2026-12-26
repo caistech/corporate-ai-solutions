@@ -196,7 +196,49 @@ export interface AiCallInput {
   sessionId?: string | null
   requestId?: string | null
   userRef?: string | null
+  /** Route provenance (model-router Slice 3b): dedicated ai_calls columns, metadata fallback. */
+  routeDecisionId?: string | null
+  policyVersion?: string | null
+  evidenceVersion?: string | null
   metadata?: Record<string, unknown>
+}
+
+const ROUTE_DECISION_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Normalise a route decision id to a UUID string, or null if it is not one. */
+export function normaliseRouteDecisionId(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return ROUTE_DECISION_UUID.test(trimmed) ? trimmed.toLowerCase() : null
+}
+
+/** Normalise a policy / evidence version to a trimmed non-empty string, or null. */
+export function normaliseProvenanceVersion(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+/**
+ * The three route-provenance values for one call: the top-level fields the meter sends, with the
+ * metadata mirror as fallback (calls from an older meter carry provenance only in metadata).
+ */
+export function routeProvenanceColumns(
+  call: Pick<AiCallInput, 'routeDecisionId' | 'policyVersion' | 'evidenceVersion' | 'metadata'>,
+): {
+  route_decision_id: string | null
+  policy_version: string | null
+  evidence_version: string | null
+} {
+  const meta = call.metadata ?? {}
+  return {
+    route_decision_id:
+      normaliseRouteDecisionId(call.routeDecisionId) ?? normaliseRouteDecisionId(meta.routeDecisionId),
+    policy_version:
+      normaliseProvenanceVersion(call.policyVersion) ?? normaliseProvenanceVersion(meta.policyVersion),
+    evidence_version:
+      normaliseProvenanceVersion(call.evidenceVersion) ?? normaliseProvenanceVersion(meta.evidenceVersion),
+  }
 }
 
 export interface RecordCallsResult {
@@ -257,6 +299,8 @@ export async function recordCalls(
     const priced = anyUnits && complete
     if (anyUnits && !complete) unpriced++
 
+    const provenance = routeProvenanceColumns(c)
+
     rows.push({
       call_id: c.callId,
       product_slug: c.productSlug.trim().toLowerCase(),
@@ -288,6 +332,9 @@ export async function recordCalls(
       session_id: c.sessionId ?? null,
       request_id: c.requestId ?? null,
       user_ref: c.userRef ?? null,
+      route_decision_id: provenance.route_decision_id,
+      policy_version: provenance.policy_version,
+      evidence_version: provenance.evidence_version,
       metadata: c.metadata ?? {},
     })
   }
@@ -441,5 +488,476 @@ export async function getUsageAnalytics(
     daily: Array.from(byDay.entries())
       .map(([day, cost_usd]) => ({ day, cost_usd: Number(cost_usd.toFixed(4)) }))
       .sort((a, b) => a.day.localeCompare(b.day)),
+  }
+}
+
+// ── Model-route usage (model-router Slice 3b) ────────────────────────────────────────────────
+
+export interface ModelRouteFilter {
+  from?: string // ISO date (inclusive)
+  to?: string // ISO date (inclusive)
+  productSlug?: string
+  provider?: string
+  model?: string
+  operation?: string
+}
+
+export interface ModelRouteUsageRow {
+  product_slug: string
+  operation: string
+  provider: string
+  model: string
+  policy_version: string | null
+  evidence_version: string | null
+  calibrated: boolean
+  calls: number
+  input_tokens: number
+  output_tokens: number
+  cache_read_tokens: number
+  cache_write_tokens: number
+  total_tokens: number
+  cost_usd: number
+  unpriced_calls: number
+  latency_avg_ms: number | null
+  latency_p95_ms: number | null
+  error_calls: number
+  invalid_structured_calls: number
+  fallback_or_retry_calls: number
+  first_call_at: string
+  last_call_at: string
+}
+
+export interface UnpricedGapRow {
+  provider: string
+  model: string
+  calls: number
+  unpriced_calls: number
+  products: string[]
+}
+
+export interface ModelRouteTotals {
+  calls: number
+  input_tokens: number
+  output_tokens: number
+  cache_read_tokens: number
+  cache_write_tokens: number
+  total_tokens: number
+  cost_usd: number
+  unpriced_calls: number
+  error_calls: number
+  invalid_structured_calls: number
+  fallback_or_retry_calls: number
+}
+
+export interface ModelRouteAnalytics {
+  totals: ModelRouteTotals
+  rows: ModelRouteUsageRow[]
+  unpricedGaps: UnpricedGapRow[]
+}
+
+export interface ModelRouteFilterOptions {
+  products: string[]
+  providers: string[]
+  models: string[]
+  operations: string[]
+}
+
+export interface ModelRouteCallRow {
+  call_id?: string
+  product_slug: string
+  operation: string
+  provider: string
+  model_requested: string | null
+  model_used: string | null
+  route_decision_id?: string | null
+  policy_version?: string | null
+  evidence_version?: string | null
+  metadata?: Record<string, unknown> | null
+  started_at: string
+  latency_ms: number | null
+  status: string
+  attempt: number | null
+  input_tokens: number | null
+  output_tokens: number | null
+  cache_read_tokens: number | null
+  cache_write_tokens: number | null
+  cost_usd: number | string | null
+  priced: boolean
+  structured_valid: boolean | null
+}
+
+export interface RouteDecisionProvenance {
+  calibrated: boolean
+  policyVersion: string | null
+  evidenceVersion: string | null
+}
+
+const MODEL_ROUTE_PAGE_SIZE = 1000
+// Bound one dashboard request: 50 pages = 50k calls in a window. Log if the cap is hit.
+const MODEL_ROUTE_MAX_PAGES = 50
+const UNKNOWN_MODEL = '(unknown)'
+
+function modelForCall(call: ModelRouteCallRow): string {
+  return (call.model_used ?? call.model_requested ?? '').trim() || UNKNOWN_MODEL
+}
+
+/** Linear-interpolated percentile, matching Postgres percentile_cont. */
+export function percentileCont(values: number[], fraction: number): number | null {
+  const sorted = values.filter((value) => Number.isFinite(value)).sort((a, b) => a - b)
+  if (sorted.length === 0) return null
+  if (sorted.length === 1) return sorted[0]!
+  const rank = fraction * (sorted.length - 1)
+  const lower = Math.floor(rank)
+  const upper = Math.ceil(rank)
+  if (lower === upper) return sorted[lower]!
+  return sorted[lower]! + (sorted[upper]! - sorted[lower]!) * (rank - lower)
+}
+
+function emptyModelRouteTotals(): ModelRouteTotals {
+  return {
+    calls: 0,
+    input_tokens: 0,
+    output_tokens: 0,
+    cache_read_tokens: 0,
+    cache_write_tokens: 0,
+    total_tokens: 0,
+    cost_usd: 0,
+    unpriced_calls: 0,
+    error_calls: 0,
+    invalid_structured_calls: 0,
+    fallback_or_retry_calls: 0,
+  }
+}
+
+interface RouteAccumulator {
+  product_slug: string
+  operation: string
+  provider: string
+  model: string
+  policy_version: string | null
+  evidence_version: string | null
+  calibrated: boolean
+  calls: number
+  input_tokens: number
+  output_tokens: number
+  cache_read_tokens: number
+  cache_write_tokens: number
+  cost_usd: number
+  unpriced_calls: number
+  latencies: number[]
+  error_calls: number
+  invalid_structured_calls: number
+  fallback_or_retry_calls: number
+  first_call_at: string
+  first_at_ms: number
+  last_call_at: string
+  last_at_ms: number
+}
+
+/**
+ * Pure aggregation for the Cost Dashboard's model-route section. Mirrors v_model_route_costs
+ * (same grouping dimensions and metrics, plus the exact date-range / model filters the view
+ * cannot express) and resolves provenance with the same precedence as the view:
+ * ai_calls column -> metadata mirror -> joined model_route_decisions row.
+ */
+export function aggregateModelRouteUsage(
+  calls: ModelRouteCallRow[],
+  decisions: Map<string, RouteDecisionProvenance> | Record<string, RouteDecisionProvenance> = {},
+): ModelRouteAnalytics {
+  const lookupDecision = (id: string): RouteDecisionProvenance | undefined =>
+    decisions instanceof Map ? decisions.get(id) : decisions[id]
+
+  const groups = new Map<string, RouteAccumulator>()
+
+  for (const call of calls) {
+    const meta = call.metadata ?? {}
+    const decisionId =
+      normaliseRouteDecisionId(call.route_decision_id) ?? normaliseRouteDecisionId(meta.routeDecisionId)
+    const decision = decisionId ? lookupDecision(decisionId) : undefined
+
+    const model = modelForCall(call)
+    const policyVersion =
+      normaliseProvenanceVersion(call.policy_version) ??
+      normaliseProvenanceVersion(meta.policyVersion) ??
+      normaliseProvenanceVersion(decision?.policyVersion)
+    const evidenceVersion =
+      normaliseProvenanceVersion(call.evidence_version) ??
+      normaliseProvenanceVersion(meta.evidenceVersion) ??
+      normaliseProvenanceVersion(decision?.evidenceVersion)
+    const calibrated = decision?.calibrated ?? false
+
+    const key = [
+      call.product_slug,
+      call.operation,
+      call.provider,
+      model,
+      policyVersion ?? '',
+      evidenceVersion ?? '',
+      calibrated ? '1' : '0',
+    ].join('\u0000')
+
+    const startedMs = Date.parse(call.started_at)
+    let group = groups.get(key)
+    if (!group) {
+      group = {
+        product_slug: call.product_slug,
+        operation: call.operation,
+        provider: call.provider,
+        model,
+        policy_version: policyVersion,
+        evidence_version: evidenceVersion,
+        calibrated,
+        calls: 0,
+        input_tokens: 0,
+        output_tokens: 0,
+        cache_read_tokens: 0,
+        cache_write_tokens: 0,
+        cost_usd: 0,
+        unpriced_calls: 0,
+        latencies: [],
+        error_calls: 0,
+        invalid_structured_calls: 0,
+        fallback_or_retry_calls: 0,
+        first_call_at: call.started_at,
+        first_at_ms: startedMs,
+        last_call_at: call.started_at,
+        last_at_ms: startedMs,
+      }
+      groups.set(key, group)
+    }
+
+    group.calls += 1
+    group.input_tokens += Number(call.input_tokens ?? 0)
+    group.output_tokens += Number(call.output_tokens ?? 0)
+    group.cache_read_tokens += Number(call.cache_read_tokens ?? 0)
+    group.cache_write_tokens += Number(call.cache_write_tokens ?? 0)
+    if (call.priced) group.cost_usd += Number(call.cost_usd ?? 0)
+    else group.unpriced_calls += 1
+    if (typeof call.latency_ms === 'number' && Number.isFinite(call.latency_ms)) group.latencies.push(call.latency_ms)
+    if (call.status !== 'ok') group.error_calls += 1
+    if (call.structured_valid === false) group.invalid_structured_calls += 1
+    if ((call.attempt ?? 1) > 1) group.fallback_or_retry_calls += 1
+    if (Number.isFinite(startedMs)) {
+      if (startedMs < group.first_at_ms) {
+        group.first_at_ms = startedMs
+        group.first_call_at = call.started_at
+      }
+      if (startedMs > group.last_at_ms) {
+        group.last_at_ms = startedMs
+        group.last_call_at = call.started_at
+      }
+    }
+  }
+
+  const rows: ModelRouteUsageRow[] = Array.from(groups.values()).map((group) => {
+    const latencyAvg =
+      group.latencies.length > 0
+        ? Math.round(group.latencies.reduce((sum, value) => sum + value, 0) / group.latencies.length)
+        : null
+    const p95 = percentileCont(group.latencies, 0.95)
+    return {
+      product_slug: group.product_slug,
+      operation: group.operation,
+      provider: group.provider,
+      model: group.model,
+      policy_version: group.policy_version,
+      evidence_version: group.evidence_version,
+      calibrated: group.calibrated,
+      calls: group.calls,
+      input_tokens: group.input_tokens,
+      output_tokens: group.output_tokens,
+      cache_read_tokens: group.cache_read_tokens,
+      cache_write_tokens: group.cache_write_tokens,
+      total_tokens: group.input_tokens + group.output_tokens,
+      cost_usd: Number(group.cost_usd.toFixed(6)),
+      unpriced_calls: group.unpriced_calls,
+      latency_avg_ms: latencyAvg,
+      latency_p95_ms: p95 === null ? null : Number(p95.toFixed(1)),
+      error_calls: group.error_calls,
+      invalid_structured_calls: group.invalid_structured_calls,
+      fallback_or_retry_calls: group.fallback_or_retry_calls,
+      first_call_at: group.first_call_at,
+      last_call_at: group.last_call_at,
+    }
+  })
+
+  rows.sort(
+    (a, b) =>
+      b.cost_usd - a.cost_usd ||
+      b.calls - a.calls ||
+      a.product_slug.localeCompare(b.product_slug) ||
+      a.operation.localeCompare(b.operation) ||
+      a.model.localeCompare(b.model),
+  )
+
+  const totals = emptyModelRouteTotals()
+  for (const row of rows) {
+    totals.calls += row.calls
+    totals.input_tokens += row.input_tokens
+    totals.output_tokens += row.output_tokens
+    totals.cache_read_tokens += row.cache_read_tokens
+    totals.cache_write_tokens += row.cache_write_tokens
+    totals.total_tokens += row.total_tokens
+    totals.cost_usd += row.cost_usd
+    totals.unpriced_calls += row.unpriced_calls
+    totals.error_calls += row.error_calls
+    totals.invalid_structured_calls += row.invalid_structured_calls
+    totals.fallback_or_retry_calls += row.fallback_or_retry_calls
+  }
+  totals.cost_usd = Number(totals.cost_usd.toFixed(6))
+
+  // The silent-$0 guard: models with calls that had no price row. Grouped across products so the
+  // operator sees "add a price for provider/model" rather than one row per product.
+  const gaps = new Map<string, { provider: string; model: string; calls: number; unpriced_calls: number; products: Set<string> }>()
+  for (const row of rows) {
+    if (row.unpriced_calls <= 0) continue
+    const key = `${row.provider}\u0000${row.model}`
+    const gap = gaps.get(key) ?? {
+      provider: row.provider,
+      model: row.model,
+      calls: 0,
+      unpriced_calls: 0,
+      products: new Set<string>(),
+    }
+    gap.calls += row.calls
+    gap.unpriced_calls += row.unpriced_calls
+    gap.products.add(row.product_slug)
+    gaps.set(key, gap)
+  }
+  const unpricedGaps: UnpricedGapRow[] = Array.from(gaps.values())
+    .map((gap) => ({
+      provider: gap.provider,
+      model: gap.model,
+      calls: gap.calls,
+      unpriced_calls: gap.unpriced_calls,
+      products: Array.from(gap.products).sort((a, b) => a.localeCompare(b)),
+    }))
+    .sort((a, b) => b.unpriced_calls - a.unpriced_calls || a.model.localeCompare(b.model))
+
+  return { totals, rows, unpricedGaps }
+}
+
+async function loadDecisionProvenance(
+  db: SupabaseClient,
+  calls: ModelRouteCallRow[],
+): Promise<Map<string, RouteDecisionProvenance>> {
+  const ids = new Set<string>()
+  for (const call of calls) {
+    const id =
+      normaliseRouteDecisionId(call.route_decision_id) ??
+      normaliseRouteDecisionId(call.metadata?.routeDecisionId)
+    if (id) ids.add(id)
+  }
+  const map = new Map<string, RouteDecisionProvenance>()
+  const list = Array.from(ids)
+  for (let i = 0; i < list.length; i += 200) {
+    const chunk = list.slice(i, i + 200)
+    const { data, error } = await db
+      .from('model_route_decisions')
+      .select('decision_id, calibrated, policy_version, evidence_version')
+      .in('decision_id', chunk)
+      .returns<
+        Array<{
+          decision_id: string
+          calibrated: boolean | null
+          policy_version: string | null
+          evidence_version: string | null
+        }>
+      >()
+    if (error) {
+      console.error('[ops/usage] loadDecisionProvenance error:', error)
+      continue
+    }
+    for (const row of data ?? []) {
+      map.set(row.decision_id.toLowerCase(), {
+        calibrated: Boolean(row.calibrated),
+        policyVersion: row.policy_version,
+        evidenceVersion: row.evidence_version,
+      })
+    }
+  }
+  return map
+}
+
+/**
+ * Model-route usage analytics for the Cost Dashboard: token burn, API calls, cost and reliability
+ * grouped by product / operation / provider / model / policy_version / evidence_version /
+ * calibrated. Aggregated in TS over the window's ai_calls rows (same approach as
+ * getUsageAnalytics) so date-range, model and operation filters are exact and p95 is computed over
+ * the filtered calls; the SQL rollup v_model_route_costs stays the ad-hoc all-time read model.
+ */
+export async function getModelRouteAnalytics(
+  db: SupabaseClient,
+  filter: ModelRouteFilter = {},
+): Promise<ModelRouteAnalytics> {
+  const calls: ModelRouteCallRow[] = []
+  for (let page = 0; page < MODEL_ROUTE_MAX_PAGES; page++) {
+    let query = db
+      .from('ai_calls')
+      .select(
+        'call_id, product_slug, operation, provider, model_requested, model_used, route_decision_id, policy_version, evidence_version, metadata, started_at, latency_ms, status, attempt, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, priced, structured_valid',
+      )
+    if (filter.from) query = query.gte('started_at', filter.from)
+    if (filter.to) query = query.lte('started_at', `${filter.to}T23:59:59.999Z`)
+    if (filter.productSlug) query = query.eq('product_slug', filter.productSlug.trim().toLowerCase())
+    if (filter.provider) query = query.eq('provider', filter.provider.trim().toLowerCase())
+    if (filter.operation) query = query.eq('operation', filter.operation)
+
+    const { data, error } = await query
+      .order('started_at', { ascending: false })
+      .order('call_id', { ascending: false })
+      .range(page * MODEL_ROUTE_PAGE_SIZE, page * MODEL_ROUTE_PAGE_SIZE + MODEL_ROUTE_PAGE_SIZE - 1)
+      .returns<ModelRouteCallRow[]>()
+    if (error) {
+      console.error('[ops/usage] getModelRouteAnalytics error:', error)
+      return aggregateModelRouteUsage([])
+    }
+    const batch = data ?? []
+    calls.push(...batch)
+    if (batch.length < MODEL_ROUTE_PAGE_SIZE) break
+    if (page === MODEL_ROUTE_MAX_PAGES - 1) {
+      console.warn('[ops/usage] getModelRouteAnalytics hit the page cap — results may be truncated')
+    }
+  }
+
+  const wantedModel = filter.model?.trim()
+  const filtered = wantedModel ? calls.filter((call) => modelForCall(call) === wantedModel) : calls
+  const decisions = await loadDecisionProvenance(db, filtered)
+  return aggregateModelRouteUsage(filtered, decisions)
+}
+
+/** Distinct product / provider / model / operation values for the model-route filter dropdowns. */
+export async function getModelRouteFilterOptions(db: SupabaseClient): Promise<ModelRouteFilterOptions> {
+  const { data, error } = await db
+    .from('v_model_route_costs')
+    .select('product_slug, provider, operation, model')
+    .returns<
+      Array<{
+        product_slug: string | null
+        provider: string | null
+        operation: string | null
+        model: string | null
+      }>
+    >()
+  if (error) {
+    console.error('[ops/usage] getModelRouteFilterOptions error:', error)
+    return { products: [], providers: [], models: [], operations: [] }
+  }
+  const products = new Set<string>()
+  const providers = new Set<string>()
+  const models = new Set<string>()
+  const operations = new Set<string>()
+  for (const row of data ?? []) {
+    if (row.product_slug) products.add(row.product_slug)
+    if (row.provider) providers.add(row.provider)
+    if (row.model) models.add(row.model)
+    if (row.operation) operations.add(row.operation)
+  }
+  const sorted = (set: Set<string>) => Array.from(set).sort((a, b) => a.localeCompare(b))
+  return {
+    products: sorted(products),
+    providers: sorted(providers),
+    models: sorted(models),
+    operations: sorted(operations),
   }
 }
