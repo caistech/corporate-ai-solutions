@@ -1,3 +1,7 @@
+// @explanatory-header-exempt — the page opens with a hand-built hero
+// ("Be understood the first time, every time." + the what/why copy beneath
+// it) that answers what/what-to-do/why on its own, same pattern as
+// src/app/infera/page.tsx
 // app/lingopure-inside/page.tsx
 // GBTA-direct LingoPure Inside offer page — heavy GBTA branding, light
 // "LingoPure Inside" badge (per the 2027-01-02 build). This is the
