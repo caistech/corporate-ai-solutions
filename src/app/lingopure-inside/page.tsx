@@ -18,9 +18,9 @@ import { Button } from '@/components/ui/Button'
 const CHECKOUT_URL = 'https://purelingo-app-sandbox.vercel.app/inside/gbta-distributor'
 
 export const metadata: Metadata = {
-  title: 'LingoPure Inside — Pronunciation Sprint',
+  title: 'LingoPure Inside — Pronunciation Coaching',
   description:
-    'Be understood the first time, every time. A 4-week AI-measured pronunciation sprint, with a LingoPure-certified tutor for check-ins.',
+    'Pronunciation coaching for professionals. A 20\u201325 minute AI voice assessment finds the specific sounds costing you clarity at work, then a 4-week sprint drills exactly those, with a measured re-test at week 2 and week 4.',
 }
 
 export default function LingoPureInsidePage() {
@@ -28,14 +28,21 @@ export default function LingoPureInsidePage() {
     <>
       <section className="section bg-grid min-h-[60vh] flex items-center">
         <div className="max-w-4xl mx-auto">
-          <div className="tag mb-4">Global Buildtech Australia</div>
+          <div className="tag mb-4">Pronunciation Coaching for Professionals</div>
           <h1 className="mb-6">
             Be understood the <span className="text-gradient-accent">first time</span>, every time.
           </h1>
           <p className="text-2xl text-gray-light mb-4">
-            A 20&ndash;25 minute AI voice assessment flags the specific sounds making you harder to
-            understand at work &mdash; then a 4-week sprint drills exactly those, with a measured
-            re-test at week 2 and week 4.
+            &ldquo;Sorry, can you say that again?&rdquo; A meeting that moves on without you. Holding
+            back in a call because you&apos;re not sure you&apos;ll be understood. That&apos;s not a
+            confidence problem &mdash; it&apos;s usually a handful of specific sounds in your
+            pronunciation, and they&apos;re fixable.
+          </p>
+          <p className="text-2xl text-gray-light mb-4">
+            A 20&ndash;25 minute AI voice assessment finds exactly which sounds are costing you
+            clarity at work. A focused 4-week pronunciation sprint drills those sounds specifically,
+            with a measured re-test at week 2 and week 4 &mdash; so you can see the change, not just
+            feel it.
           </p>
           <p className="text-base text-gray-light mb-8">
             Pronunciation methodology by LingoPure Inside. Run and billed by Global Buildtech
